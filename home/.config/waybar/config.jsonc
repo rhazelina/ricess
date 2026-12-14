@@ -11,24 +11,19 @@
         "custom/launcher",
         "custom/wallpaper",
         "custom/power",
-        "cpu",
-        "memory"
+        "custom/sysinfo"
     ],
     "modules-center": [
         "mpris",
         "clock"
     ],
     "modules-right": [
-        "custom/weather",
-        "custom/updates",
+        "group/info",
         "custom/notifications",
-        "bluetooth",
         "network",
         "pulseaudio",
         "backlight",
         "battery",
-        "custom/nightlight",
-        "custom/idle",
         "group/tray-drawer"
     ],
     "niri/workspaces": {
@@ -58,10 +53,11 @@
     "mpris": {
         "format": "{player_icon} {title}",
         "format-paused": "󰝚 {title}",
+        "format-stopped": "",
         "player-icons": {
             "default": "󰝚"
         },
-        "title-max-length": 28,
+        "title-max-length": 16,
         "on-click": "playerctl play-pause",
         "on-scroll-up": "playerctl next",
         "on-scroll-down": "playerctl previous",
@@ -148,6 +144,9 @@
         },
         "modules": [
             "custom/expand",
+            "bluetooth",
+            "custom/nightlight",
+            "custom/idle",
             "tray"
         ]
     },
@@ -155,15 +154,17 @@
         "format": "❮",
         "tooltip": false
     },
-    "cpu": {
-        "format": "CPU {usage}%",
-        "interval": 5,
-        "tooltip": false
+    "custom/sysinfo": {
+        "exec": "waybar-sysinfo",
+        "return-type": "json",
+        "interval": 5
     },
-    "memory": {
-        "format": "RAM {percentage}%",
-        "interval": 5,
-        "tooltip-format": "{used} dari {total} terpakai"
+    "group/info": {
+        "orientation": "horizontal",
+        "modules": [
+            "custom/weather",
+            "custom/updates"
+        ]
     },
     "custom/weather": {
         "exec": "waybar-weather",

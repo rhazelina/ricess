@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# waybar-sysinfo — CPU% + RAM% dalam satu pill untuk modul Waybar.
+set -euo pipefail
+
+read_cpu() {
+    awk '/^cpu / {idle=$5; total=0; for (i=2; i<=9; i++) total+=$i; print total, idle}' /proc/stat
+}
+
+first_total=0
+first_idle=0
+read -r first_total first_idle <<< "$(read_cpu)"
+sleep 0.3
+read -r second_total second_idle <<< "$(read_cpu)"
+
+cpu_percent=0
+total_delta=$((second_total - first_total))
+idle_delta=$((second_idle - first_idle))
+if [ "$total_delta" -gt 0 ]; then
+    cpu_percent=$(((total_delta - idle_delta) * 100 / total_delta))
+fi
+
+mem_total=0
+mem_avail=0
+while read -r key value _; do
+    case "$key" in
+        MemTotal:) mem_total="$value" ;;
+        MemAvailable:) mem_avail="$value" ;;
+    esac
+done < /proc/meminfo
+
+ram_percent=0
+used_gib="0"
+if [ "$mem_total" -gt 0 ]; then
+    ram_percent=$(((mem_total - mem_avail) * 100 / mem_total))
+    used_gib=$(awk -v u="$((mem_total - mem_avail))" 'BEGIN {printf "%.1f", u / 1048576}')
+fi
+
+printf '{"text":"CPU %s%% · RAM %s%%","tooltip":"RAM terpakai %s GiB","class":"sysinfo"}\n' \
+    "$cpu_percent" "$ram_percent" "$used_gib"

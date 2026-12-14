@@ -12,6 +12,8 @@ window#waybar {
     border-radius: 16px;
 }
 
+#group-sysinfo,
+#group-info,
 #workspaces,
 #custom-launcher,
 #custom-wallpaper,
@@ -21,8 +23,7 @@ window#waybar {
 #custom-notifications,
 #custom-idle,
 #custom-nightlight,
-#cpu,
-#memory,
+#custom-sysinfo,
 #custom-weather,
 #custom-updates,
 #bluetooth,
@@ -142,11 +143,18 @@ window#waybar {
     padding: 4px 8px;
 }
 
+#group-sysinfo #cpu,
+#group-sysinfo #memory,
+#group-info #custom-weather,
+#group-info #custom-updates,
+#group-tray-drawer #bluetooth,
+#group-tray-drawer #custom-nightlight,
+#group-tray-drawer #custom-idle,
 #group-tray-drawer #tray {
     background: transparent;
     border: none;
     margin: 0;
-    padding: 0 4px;
+    padding: 0 6px;
 }
 
 tooltip {
