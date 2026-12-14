@@ -5,6 +5,23 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.8.0] — 2026-12-15
+
+### Berubah
+
+- Relayout Waybar skala 48 cluster: tinggi bar 40 → 48px, margin atas
+  10 → 14px dan samping 40 → 48px, spacing global 6 → 10px.
+- Skala style diseragamkan: font dasar 13 → 14px, padding modul teks
+  seragam 8×11px, ikon-only 17px (wifi 18px), jam 15px bold.
+- Workspace: target klik membesar ke ±32×30px dengan angka yang
+  selalu center di pill fokus.
+- Celah antar-cluster dibuat lebih lega (setelah grup info dan
+  sebelum tray drawer) sementara ritme dalam cluster tetap teratur.
+- Backlight kini ikon-only (persen kecerahan pindah ke tooltip)
+  untuk mengurangi kesan penuh di cluster kanan.
+
+---
+
 ## [2.7.0] — 2026-12-15
 
 ### Ditambahkan

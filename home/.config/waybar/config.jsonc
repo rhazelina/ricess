@@ -1,11 +1,11 @@
 {
     "layer": "top",
     "position": "top",
-    "height": 40,
-    "margin-top": 10,
-    "margin-left": 40,
-    "margin-right": 40,
-    "spacing": 6,
+    "height": 48,
+    "margin-top": 14,
+    "margin-left": 48,
+    "margin-right": 48,
+    "spacing": 10,
     "modules-left": [
         "niri/workspaces",
         "custom/launcher",
@@ -114,10 +114,10 @@
         "tooltip-format": "{desc} · {volume}%"
     },
     "backlight": {
-        "format": " {percent}%",
+        "format": "",
         "on-scroll-up": "brightnessctl set +5%",
         "on-scroll-down": "brightnessctl set 5%-",
-        "tooltip": false
+        "tooltip-format": "Kecerahan {percent}%"
     },
     "battery": {
         "format": "{icon} {capacity}%",
