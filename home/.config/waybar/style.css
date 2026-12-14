@@ -62,10 +62,17 @@ window#waybar {
 /* tombol ikon-only: glyph lebih besar agar semua ikon tampak sebanding */
 #custom-launcher,
 #custom-wallpaper,
-#custom-power,
-#custom-expand,
-#bluetooth {
+#custom-power {
     font-size: 17px;
+}
+
+/* glyph FA di Meslo berukuran optik ±65% dari font-size; di dalam
+   drawer mereka harus sebanding dengan ikon tray 24px */
+#custom-expand,
+#bluetooth,
+#custom-nightlight,
+#custom-idle {
+    font-size: 24px;
 }
 
 /* glyph wifi FA punya padding internal besar, butuh ukuran ekstra */
@@ -200,7 +207,7 @@ window#waybar {
     border: none;
     border-radius: 12px;
     margin: 2px 2px;
-    padding: 8px 16px 8px 12px;
+    padding: 8px 20px 8px 12px;
     color: @on_surface_variant;
 }
 
@@ -211,7 +218,7 @@ window#waybar {
     background: transparent;
     border: none;
     margin: 0;
-    padding: 0 8px;
+    padding: 0 10px;
 }
 
 #custom-idle.idle-paused { color: @primary; }

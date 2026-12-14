@@ -5,6 +5,17 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.8.1] — 2026-12-15
+
+### Diperbaiki
+
+- Ikon di dalam tray drawer terlalu kecil untuk bar 48px: `icon-size`
+  tray 17 → 24px, spacing 10 → 12px, dan glyph Bluetooth/nightlight/
+  idle/expand dinaikkan ke 24px (glyph FA di Meslo berukuran optik
+  ±65% dari font-size) agar sebanding dengan ikon tray.
+
+---
+
 ## [2.8.0] — 2026-12-15
 
 ### Berubah

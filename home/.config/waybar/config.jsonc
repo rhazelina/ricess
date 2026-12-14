@@ -130,8 +130,8 @@
         "tooltip-format": "{time} tersisa"
     },
     "tray": {
-        "icon-size": 17,
-        "spacing": 10,
+        "icon-size": 24,
+        "spacing": 12,
         "show-passive-items": true
     },
     "group/tray-drawer": {
