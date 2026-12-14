@@ -5,6 +5,38 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.7.0] — 2026-12-15
+
+### Ditambahkan
+
+- **DECK**: dashboard sesaat yang dipanggil dengan `Mod+D` — window
+  GTK4 floating yang muncul di output terfokus, lalu mati total saat
+  ditutup (idle RAM 0, tanpa daemon). Berbeda dari widget persisten
+  ala Noctalia/eww sebelumnya.
+- Zona DECK: media (playerctl + seek), vitals (CPU/RAM live dengan
+  sparkline riwayat 60 sampel selama terbuka, proses terberat),
+  koneksi (WiFi SSID/sinyal, Bluetooth terhubung + baterai, baterai
+  laptop), kalender mini, jumlah update dari cache bersama, jumlah
+  notifikasi + status DND, dan rail aksi (wallpaper berikutnya,
+  nightlight, caffeine/idle, mode hemat, lock, menu daya).
+- Varian per-output: HDMI memakai mode "Stage" (jam dan media lebih
+  besar), eDP memakai mode "Console".
+- Palet DECK berasal dari matugen seperti app lain: template
+  `deck-colors.css.tpl` + entri `templates.deck`, output
+  `~/.config/deck/colors.css`.
+- Navigasi keyboard `Esc` untuk menutup dan `1`–`6` untuk rail aksi;
+  window-rule niri membuat DECK selalu floating di tengah dengan
+  blur latar.
+
+### Catatan implementasi
+
+- Jalur layer-shell (wlr-layer-shell via PyGObject) terbukti tidak
+  termap di sesi ini — termasuk pada tes minimal `gtk4-layer-shell`
+  dan binary demo resminya — sehingga DECK memakai window floating
+  biasa sesuai fallback yang direncanakan.
+
+---
+
 ## [2.6.0] — 2026-12-15
 
 ### Berubah

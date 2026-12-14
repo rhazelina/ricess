@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# dashboard — DECK: dashboard sesaat rice ini (aplikasi Python GTK4
+# ada di ~/.local/share/rice/dashboard.py; wrapper ini yang dipanggil
+# Mod+D supaya validator/shellcheck tetap memeriksa semua isi bin/).
+set -euo pipefail
+
+exec python3 "$HOME/.local/share/rice/dashboard.py" "$@"

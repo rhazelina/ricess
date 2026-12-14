@@ -215,6 +215,7 @@ Keybind yang perlu diingat:
 | `Mod+Ctrl+M` | mem-mode status |
 | `Mod+Alt+L` | lock |
 | `Mod+Alt+K` | rice-menu |
+| `Mod+D` | DECK (dashboard sesaat; `Esc` menutup, `1`–`6` aksi bawah) |
 | `Mod+V` | clipboard history |
 | `Mod+Shift+Q` | wlogout |
 

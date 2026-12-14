@@ -53,6 +53,10 @@ output_path = "~/.config/btop/themes/noctalia.theme"
 input_path = "./templates/waybar-colors.css.tpl"
 output_path = "~/.config/waybar/colors.css"
 
+[templates.deck]
+input_path = "./templates/deck-colors.css.tpl"
+output_path = "~/.config/deck/colors.css"
+
 [templates.tokens]
 input_path = "./templates/tokens.txt.tpl"
 output_path = "~/.local/state/noctalia/tokens-dark.txt"

@@ -1,0 +1,804 @@
+#!/usr/bin/env python3
+"""DECK — dashboard sesaat rice ini.
+
+Window floating GTK4 yang dipanggil lewat Mod+D: dibuka, dipantau,
+dipakai beraksi, lalu ditutup — prosesnya mati total sehingga idle
+RAM 0. Semua data diambil dari script rice yang sudah ada
+(playerctl, waybar-weather/updates, swaync-client one-shot, nmcli,
+bluetoothctl, /proc, /sys) dan semua aksi memakai script yang sama.
+Tidak ada daemon, tidak ada polling saat tertutup.
+"""
+
+import calendar as calendar_mod
+import datetime
+import fcntl
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Gdk", "4.0")
+from gi.repository import Gdk, GLib, Gtk  # noqa: E402
+
+HOME = pathlib.Path.home()
+BIN = HOME / ".local" / "bin"
+ENV = dict(os.environ)
+ENV["PATH"] = f"{BIN}:{ENV.get('PATH', '')}"
+
+# FontAwesome 4 di Meslo Nerd Font (glyph terverifikasi ada di font).
+I_MUSIC = chr(0xF001)
+I_PREV = chr(0xF048)
+I_PLAY = chr(0xF04B)
+I_PAUSE = chr(0xF04C)
+I_NEXT = chr(0xF051)
+I_BELL = chr(0xF0F3)
+I_BELL_OFF = chr(0xF0A2)
+I_WIFI = chr(0xF1EB)
+I_BT = chr(0xF294)
+I_BATT = chr(0xF240)
+I_DOWNLOAD = chr(0xF019)
+I_CHECK = chr(0xF00C)
+I_IMAGE = chr(0xF03E)
+I_MOON = chr(0xF186)
+I_COFFEE = chr(0xF0F4)
+I_GAUGE = chr(0xF0E4)
+I_LOCK = chr(0xF023)
+I_MENU = chr(0xF0C9)
+I_POWER = chr(0xF011)
+I_SUN = chr(0xF185)
+
+WEEKDAY_ID = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+MONTH_ID = [
+    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+    "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+]
+
+
+def run(cmd, timeout=3):
+    try:
+        return subprocess.run(
+            cmd, capture_output=True, text=True, timeout=timeout, env=ENV
+        ).stdout.strip()
+    except Exception:
+        return ""
+
+
+def spawn_detached(cmd):
+    try:
+        subprocess.Popen(
+            cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            env=ENV, start_new_session=True,
+        )
+    except Exception:
+        pass
+
+
+def fmt_time(us):
+    if not us:
+        return "--:--"
+    total = int(us) // 1_000_000
+    h, rem = divmod(total, 3600)
+    m, s = divmod(rem, 60)
+    return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
+
+
+def read_cpu_stat():
+    try:
+        for line in pathlib.Path("/proc/stat").read_text().splitlines():
+            if line.startswith("cpu "):
+                parts = [int(x) for x in line.split()[1:9]]
+                return sum(parts), parts[4]
+    except Exception:
+        pass
+    return 0, 0
+
+
+def read_mem():
+    total = avail = 0
+    try:
+        for line in pathlib.Path("/proc/meminfo").read_text().splitlines():
+            key, _, rest = line.partition(":")
+            val = int(rest.split()[0])
+            if key == "MemTotal":
+                total = val
+            elif key == "MemAvailable":
+                avail = val
+    except Exception:
+        pass
+    pct = round((total - avail) * 100 / total) if total else 0
+    used_gib = (total - avail) / 1048576 if total else 0
+    return pct, used_gib
+
+
+def parse_palette_colors():
+    """Ambil hex primary/tertiary dari colors.css matugen untuk sparkline."""
+    colors = {"primary": (0.74, 0.77, 0.93), "tertiary": (0.87, 0.73, 0.87)}
+    try:
+        text = (HOME / ".config/deck/colors.css").read_text()
+        for name in colors:
+            m = re.search(rf"@define-color {name} #([0-9a-fA-F]{{6}})", text)
+            if m:
+                h = m.group(1)
+                colors[name] = tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    except Exception:
+        pass
+    return colors
+
+
+class Deck(Gtk.Application):
+    def __init__(self):
+        super().__init__(application_id="dev.rice.deck")
+        self.win = None
+        self.prev_cpu = None
+        self.cpu_buf = []
+        self.ram_buf = []
+        self.player_name = ""
+        self.length_us = 0
+        self.position_us = 0
+        self.tick_count = 0
+        self.palette = parse_palette_colors()
+
+    # ---------------------------------------------------------- window
+    def do_activate(self):
+        if self.win is not None:
+            self.win.present()
+            return
+
+        output = self._focused_output_name()
+        win = Gtk.ApplicationWindow(application=self, title="DECK")
+        self.win = win
+        win.set_default_size(1180, 660)
+
+        # DECK adalah window floating biasa (rule di rules.kdl): muncul
+        # di workspace/output terfokus dengan fokus keyboard alami.
+        # Layer-shell via PyGObject terbukti tidak termap di sesi ini
+        # (tes minimal gtk4-layer-shell pun tak terlihat), jadi jalur
+        # floating adalah implementasi resminya.
+
+        css = Gtk.CssProvider()
+        css.load_from_path(str(HOME / ".config/deck/style.css"))
+        Gtk.StyleContext.add_provider_for_display(
+            Gdk.Display.get_default(), css,
+            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
+        )
+
+        panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        panel.set_size_request(1180, 660)
+        panel.set_halign(Gtk.Align.CENTER)
+        panel.set_valign(Gtk.Align.CENTER)
+        panel.add_css_class("deck-panel")
+        panel.add_css_class("stage" if output == "HDMI-A-1" else "console")
+        win.set_child(panel)
+
+        panel.append(self._build_header())
+        panel.append(self._build_main_grid())
+        panel.append(self._build_strip())
+        panel.append(self._build_actions())
+
+        keys = Gtk.EventControllerKey()
+        keys.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        keys.connect("key-pressed", self._on_key)
+        win.add_controller(keys)
+
+        win.present()
+        self._refresh_all()
+        GLib.timeout_add(1000, self._tick_fast)
+        autoclose = os.environ.get("DECK_AUTOCLOSE_MS")
+        if autoclose:
+            GLib.timeout_add(int(autoclose), self._autoclose)
+
+    def _autoclose(self):
+        self.quit()
+        return False
+
+    def _focused_output_name(self):
+        raw = run(["niri", "msg", "--json", "focused-output"], timeout=3)
+        try:
+            return json.loads(raw).get("name", "")
+        except Exception:
+            return ""
+
+    def _on_key(self, _controller, keyval, _keycode, _state):
+        if keyval == Gdk.KEY_Escape:
+            self.quit()
+            return True
+        actions = {
+            Gdk.KEY_1: self.action_wallpaper,
+            Gdk.KEY_2: self.action_night,
+            Gdk.KEY_3: self.action_idle,
+            Gdk.KEY_4: self.action_mem,
+            Gdk.KEY_5: self.action_lock,
+            Gdk.KEY_6: self.action_power_menu,
+        }
+        fn = actions.get(keyval)
+        if fn is not None:
+            fn()
+            return True
+        return False
+
+    # ---------------------------------------------------------- layout
+    def _zone(self, title):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        box.add_css_class("zone")
+        box.set_hexpand(True)
+        label = Gtk.Label(label=title)
+        label.set_xalign(0)
+        label.add_css_class("zone-title")
+        box.append(label)
+        return box
+
+    def _build_header(self):
+        self.clock_label = Gtk.Label()
+        self.clock_label.set_xalign(0)
+        self.clock_label.add_css_class("clock-big")
+        self.date_label = Gtk.Label()
+        self.date_label.set_xalign(0)
+        self.date_label.add_css_class("date-label")
+        left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        left.append(self.clock_label)
+        left.append(self.date_label)
+
+        self.weather_label = Gtk.Label(label="--°")
+        self.weather_label.add_css_class("header-chip")
+        self.notif_label = Gtk.Label(label=f"{I_BELL} …")
+        self.notif_label.add_css_class("header-chip")
+
+        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        box.append(left)
+        spacer = Gtk.Box()
+        spacer.set_hexpand(True)
+        box.append(spacer)
+        box.append(self.weather_label)
+        box.append(self.notif_label)
+        return box
+
+    def _build_main_grid(self):
+        grid = Gtk.Grid(column_spacing=12, row_spacing=12)
+        grid.set_column_homogeneous(True)
+        grid.set_hexpand(True)
+
+        # --- Media ---
+        media = self._zone("MEDIA")
+        glyph_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        self.media_glyph = Gtk.Label(label=I_MUSIC)
+        self.media_glyph.add_css_class("media-glyph")
+        media_text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        self.media_status = Gtk.Label(label="Tidak ada media")
+        self.media_status.set_xalign(0)
+        self.media_status.add_css_class("muted")
+        self.media_title = Gtk.Label(label="—")
+        self.media_title.set_xalign(0)
+        self.media_title.set_wrap(True)
+        self.media_title.set_lines(2)
+        self.media_title.set_ellipsize(3)  # PANGO_ELLIPSIZE_END
+        self.media_title.add_css_class("media-title")
+        self.media_artist = Gtk.Label(label="")
+        self.media_artist.set_xalign(0)
+        self.media_artist.add_css_class("media-artist")
+        media_text.append(self.media_status)
+        media_text.append(self.media_title)
+        media_text.append(self.media_artist)
+        glyph_row.append(self.media_glyph)
+        glyph_row.append(media_text)
+        media.append(glyph_row)
+
+        self.seek_scale = Gtk.Scale.new_with_range(
+            Gtk.Orientation.HORIZONTAL, 0, 1000, 1)
+        self.seek_scale.set_draw_value(False)
+        self.seek_scale.set_sensitive(False)
+        self.seek_scale.connect("change-value", self._on_seek)
+        media.append(self.seek_scale)
+
+        time_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        self.pos_label = Gtk.Label(label="--:--")
+        self.pos_label.add_css_class("muted")
+        self.len_label = Gtk.Label(label="--:--")
+        self.len_label.add_css_class("muted")
+        spacer = Gtk.Box()
+        spacer.set_hexpand(True)
+        time_row.append(self.pos_label)
+        time_row.append(spacer)
+        time_row.append(self.len_label)
+        media.append(time_row)
+
+        controls = Gtk.Box(
+            orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        controls.set_halign(Gtk.Align.CENTER)
+        self.prev_btn = Gtk.Button(label=I_PREV)
+        self.play_btn = Gtk.Button(label=I_PAUSE)
+        self.next_btn = Gtk.Button(label=I_NEXT)
+        for btn in (self.prev_btn, self.play_btn, self.next_btn):
+            btn.add_css_class("media-btn")
+        self.prev_btn.connect(
+            "clicked", lambda *_: self._playerctl("previous"))
+        self.play_btn.connect(
+            "clicked", lambda *_: self._playerctl("play-pause"))
+        self.next_btn.connect(
+            "clicked", lambda *_: self._playerctl("next"))
+        controls.append(self.prev_btn)
+        controls.append(self.play_btn)
+        controls.append(self.next_btn)
+        media.append(controls)
+        grid.attach(media, 0, 0, 1, 1)
+
+        # --- Vitals ---
+        vitals = self._zone("VITALS")
+        self.cpu_value = Gtk.Label(label="CPU …")
+        self.cpu_value.set_xalign(0)
+        self.cpu_value.add_css_class("big-value")
+        vitals.append(self.cpu_value)
+        self.cpu_bar = Gtk.ProgressBar()
+        self.cpu_bar.add_css_class("cpu")
+        vitals.append(self.cpu_bar)
+
+        self.ram_value = Gtk.Label(label="RAM …")
+        self.ram_value.set_xalign(0)
+        self.ram_value.add_css_class("big-value")
+        vitals.append(self.ram_value)
+        self.ram_bar = Gtk.ProgressBar()
+        self.ram_bar.add_css_class("ram")
+        vitals.append(self.ram_bar)
+
+        self.spark = Gtk.DrawingArea()
+        self.spark.set_size_request(-1, 40)
+        self.spark.set_draw_func(self._draw_spark, None, None)
+        vitals.append(self.spark)
+
+        self.top_label = Gtk.Label(label="Proses terberat: …")
+        self.top_label.set_xalign(0)
+        self.top_label.add_css_class("muted")
+        self.top_label.set_wrap(True)
+        vitals.append(self.top_label)
+        grid.attach(vitals, 1, 0, 1, 1)
+
+        # --- Link ---
+        link = self._zone("LINK")
+        self.wifi_label = Gtk.Label(label="WiFi …")
+        self.wifi_label.set_xalign(0)
+        link.append(self._link_row(I_WIFI, self.wifi_label))
+        self.bt_label = Gtk.Label(label="Bluetooth …")
+        self.bt_label.set_xalign(0)
+        link.append(self._link_row(I_BT, self.bt_label))
+        self.batt_label = Gtk.Label(label="Baterai …")
+        self.batt_label.set_xalign(0)
+        link.append(self._link_row(I_BATT, self.batt_label))
+        self.batt_bar = Gtk.ProgressBar()
+        self.batt_bar.add_css_class("battery")
+        link.append(self.batt_bar)
+
+        link_btns = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        wifi_btn = Gtk.Button(label="WiFi")
+        wifi_btn.add_css_class("ghost")
+        wifi_btn.connect("clicked", lambda *_: self._close_then(["wifi-menu"]))
+        bt_btn = Gtk.Button(label="Bluetooth")
+        bt_btn.add_css_class("ghost")
+        bt_btn.connect(
+            "clicked", lambda *_: self._close_then(["bluetooth-menu"]))
+        link_btns.append(wifi_btn)
+        link_btns.append(bt_btn)
+        link.append(link_btns)
+        grid.attach(link, 2, 0, 1, 1)
+
+        return grid
+
+    def _link_row(self, icon, value_label):
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        ic = Gtk.Label(label=icon)
+        ic.add_css_class("row-name")
+        value_label.add_css_class("row-value")
+        row.append(ic)
+        row.append(value_label)
+        return row
+
+    def _build_strip(self):
+        grid = Gtk.Grid(column_spacing=12, row_spacing=12)
+        grid.set_column_homogeneous(True)
+        grid.set_hexpand(True)
+
+        cal_zone = self._zone("KALENDER")
+        self.calendar_label = Gtk.Label()
+        self.calendar_label.set_xalign(0)
+        self.calendar_label.add_css_class("calendar")
+        cal_zone.append(self.calendar_label)
+        grid.attach(cal_zone, 0, 0, 1, 1)
+
+        upd_zone = self._zone("UPDATE")
+        self.updates_label = Gtk.Label(label="…")
+        self.updates_label.set_xalign(0)
+        self.updates_label.add_css_class("big-value")
+        upd_zone.append(self.updates_label)
+        self.updates_sub = Gtk.Label(label="pacman + AUR")
+        self.updates_sub.set_xalign(0)
+        self.updates_sub.add_css_class("muted")
+        upd_zone.append(self.updates_sub)
+        grid.attach(upd_zone, 1, 0, 1, 1)
+
+        notif_zone = self._zone("NOTIFIKASI")
+        self.notif_big = Gtk.Label(label="…")
+        self.notif_big.set_xalign(0)
+        self.notif_big.add_css_class("big-value")
+        notif_zone.append(self.notif_big)
+        self.dnd_label = Gtk.Label(label="")
+        self.dnd_label.set_xalign(0)
+        self.dnd_label.add_css_class("muted")
+        notif_zone.append(self.dnd_label)
+        grid.attach(notif_zone, 2, 0, 1, 1)
+        return grid
+
+    def _build_actions(self):
+        def action_button(glyph, text, tooltip, fn):
+            btn = Gtk.Button(label=f"{glyph}  {text}" if glyph else text)
+            btn.set_tooltip_text(tooltip)
+            btn.add_css_class("action")
+            btn.connect("clicked", lambda *_: fn())
+            return btn
+
+        self.wallpaper_btn = action_button(
+            I_IMAGE, "Wallpaper", "1 — Wallpaper berikutnya",
+            self.action_wallpaper)
+        self.night_btn = action_button(
+            I_MOON, "Night", "2 — Mode malam gammastep",
+            self.action_night)
+        self.idle_btn = action_button(
+            I_COFFEE, "Caffeine", "3 — Jeda/lanjut swayidle",
+            self.action_idle)
+        self.mem_btn = action_button(
+            I_GAUGE, "Hemat", "4 — Toggle mode hemat",
+            self.action_mem)
+        lock_btn = action_button(
+            I_LOCK, "Lock", "5 — Kunci layar", self.action_lock)
+        self.power_btn = action_button(
+            I_POWER, "Daya", "6 — Menu daya", self.action_power_menu)
+
+        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        box.set_halign(Gtk.Align.CENTER)
+        for btn in (
+            self.wallpaper_btn, self.night_btn, self.idle_btn,
+            self.mem_btn, lock_btn, self.power_btn,
+        ):
+            box.append(btn)
+        return box
+
+    # ---------------------------------------------------------- actions
+    def _close_then(self, cmd):
+        self.win.close()
+        spawn_detached(cmd)
+        self.quit()
+
+    def action_wallpaper(self):
+        spawn_detached(["wallpaper-rotate"])
+
+    def action_night(self):
+        out = run(["nightlight-toggle", "toggle"], timeout=5)
+        self._reflect_toggle(self.night_btn, out, '"night-on"')
+
+    def action_idle(self):
+        out = run(["idle-toggle", "toggle"], timeout=5)
+        self._reflect_toggle(self.idle_btn, out, '"idle-paused"')
+
+    def action_mem(self):
+        state_file = HOME / ".local/state/mem-mode"
+        try:
+            current = state_file.read_text().strip()
+        except Exception:
+            current = ""
+        target = "penuh" if current == "hemat" else "hemat"
+        spawn_detached(["mem-mode", target])
+        GLib.timeout_add(600, self._refresh_slow_once)
+
+    def action_lock(self):
+        self._close_then(["swaylock"])
+
+    def action_power_menu(self):
+        self._close_then(["power-menu"])
+
+    def _reflect_toggle(self, button, json_out, active_class):
+        try:
+            cls = json.loads(json_out).get("class", "")
+        except Exception:
+            cls = ""
+        if active_class in cls:
+            button.add_css_class("on")
+        else:
+            button.remove_css_class("on")
+
+    def _playerctl(self, *args):
+        cmd = ["playerctl"]
+        if self.player_name:
+            cmd += ["-p", self.player_name]
+        cmd += list(args)
+        run(cmd, timeout=3)
+        self._tick_fast()
+
+    def _on_seek(self, _scale, _scroll, value):
+        if not self.length_us:
+            return True
+        target_us = int(value / 1000 * self.length_us)
+        delta_sec = int((target_us - self.position_us) / 1_000_000)
+        if delta_sec:
+            cmd = ["playerctl"]
+            if self.player_name:
+                cmd += ["-p", self.player_name]
+            cmd += ["seek", str(delta_sec)]
+            run(cmd, timeout=3)
+        return True
+
+    # ---------------------------------------------------------- drawing
+    def _draw_spark(self, *args):
+        # GTK4 memanggil draw-func dengan (area, cr, width, height, data, ...)
+        cr, width, height = args[1], args[2], args[3]
+        def stroke(buf, color):
+            if len(buf) < 2:
+                return
+            cr.set_source_rgb(*color)
+            cr.set_line_width(2)
+            denom = max(1, min(59, len(buf) - 1))
+            for i, val in enumerate(buf):
+                x = i * (width - 4) / denom + 2
+                y = height - 3 - (val / 100) * (height - 6)
+                cr.line_to(x, y) if i else cr.move_to(x, y)
+            cr.stroke()
+
+        stroke(self.cpu_buf, self.palette["primary"])
+        stroke(self.ram_buf, self.palette["tertiary"])
+
+    # ---------------------------------------------------------- data
+    def _refresh_all(self):
+        self._tick_fast()
+        self._refresh_slow_once()
+        self._refresh_calendar()
+        night = run(["nightlight-toggle"], timeout=3)
+        self._reflect_toggle(self.night_btn, night, '"night-on"')
+        idle = run(["idle-toggle"], timeout=3)
+        self._reflect_toggle(self.idle_btn, idle, '"idle-paused"')
+        self._refresh_mem_label()
+
+    def _refresh_slow_once(self):
+        self._refresh_weather()
+        self._refresh_updates()
+        self._refresh_notifications()
+        self._refresh_link()
+        self._refresh_top()
+        self._refresh_mem_label()
+        return False
+
+    def _tick_fast(self):
+        self.tick_count += 1
+        self._refresh_clock()
+        self._refresh_media()
+        self._refresh_vitals()
+        if self.tick_count % 15 == 0:
+            self._refresh_notifications()
+            self._refresh_link()
+        return True
+
+    def _refresh_clock(self):
+        now = datetime.datetime.now()
+        self.clock_label.set_text(now.strftime("%H:%M"))
+        self.date_label.set_text(
+            f"{WEEKDAY_ID[now.weekday()]}, {now.day} "
+            f"{MONTH_ID[now.month - 1]} {now.year}")
+
+    def _refresh_media(self):
+        raw = run(
+            ["playerctl", "metadata",
+             "--format",
+             "{{status}}|{{artist}}|{{title}}|{{position}}|{{length}}|{{playerName}}"],
+            timeout=2,
+        )
+        if not raw or "|" not in raw:
+            self.player_name = ""
+            self.length_us = 0
+            self.media_status.set_text("Tidak ada media")
+            self.media_title.set_text("—")
+            self.media_artist.set_text("")
+            self.play_btn.set_label(I_PLAY)
+            for btn in (self.prev_btn, self.play_btn, self.next_btn):
+                btn.set_sensitive(False)
+            self.seek_scale.set_sensitive(False)
+            return
+
+        parts = raw.split("|")
+        while len(parts) < 6:
+            parts.append("")
+        status, artist, title, position, length, player = parts[:6]
+        self.player_name = player
+        self.position_us = int(position or 0)
+        self.length_us = int(length or 0)
+
+        self.media_status.set_text(
+            f"{status.upper()} · {player or 'player'}")
+        self.media_title.set_text(title or "—")
+        self.media_artist.set_text(artist)
+        self.play_btn.set_label(
+            I_PAUSE if status == "Playing" else I_PLAY)
+        for btn in (self.prev_btn, self.play_btn, self.next_btn):
+            btn.set_sensitive(True)
+        if self.length_us > 0:
+            self.seek_scale.set_sensitive(True)
+            self.seek_scale.set_value(
+                self.position_us * 1000 / self.length_us)
+        else:
+            self.seek_scale.set_sensitive(False)
+        self.pos_label.set_text(fmt_time(self.position_us))
+        self.len_label.set_text(fmt_time(self.length_us))
+
+    def _refresh_vitals(self):
+        total, idle = read_cpu_stat()
+        if self.prev_cpu is not None and total > self.prev_cpu[0]:
+            d_total = total - self.prev_cpu[0]
+            d_idle = idle - self.prev_cpu[1]
+            cpu_pct = round((d_total - d_idle) * 100 / d_total)
+        else:
+            cpu_pct = None
+        self.prev_cpu = (total, idle)
+
+        ram_pct, used_gib = read_mem()
+        if cpu_pct is not None:
+            self.cpu_buf.append(cpu_pct)
+            self.cpu_buf = self.cpu_buf[-60:]
+            self.cpu_value.set_text(f"CPU {cpu_pct}%")
+            self.cpu_bar.set_fraction(cpu_pct / 100)
+        self.ram_buf.append(ram_pct)
+        self.ram_buf = self.ram_buf[-60:]
+        self.ram_value.set_text(f"RAM {ram_pct}% · {used_gib:.1f} GiB")
+        self.ram_bar.set_fraction(ram_pct / 100)
+        self.spark.queue_draw()
+
+    def _refresh_weather(self):
+        raw = run(["waybar-weather"], timeout=5)
+        text = "--°"
+        try:
+            text = json.loads(raw).get("text", text) or text
+        except Exception:
+            pass
+        self.weather_label.set_text(text)
+
+    def _refresh_updates(self):
+        cache = HOME / ".cache/waybar/updates.json"
+        text = ""
+        try:
+            text = json.loads(cache.read_text()).get("text", "")
+        except Exception:
+            raw = run(["waybar-updates"], timeout=15)
+            try:
+                text = json.loads(raw).get("text", "")
+            except Exception:
+                text = ""
+        if text:
+            self.updates_label.set_text(text)
+            self.updates_label.remove_css_class("muted")
+        else:
+            self.updates_label.set_text(f"{I_CHECK} Mutakhir")
+            self.updates_label.add_css_class("muted")
+
+    def _refresh_notifications(self):
+        count = run(["swaync-client", "-c"], timeout=3) or "0"
+        dnd = run(["swaync-client", "-D"], timeout=3) == "true"
+        icon = I_BELL_OFF if dnd else I_BELL
+        self.notif_label.set_text(f"{icon} {count}")
+        if dnd:
+            self.notif_label.add_css_class("warn")
+        else:
+            self.notif_label.remove_css_class("warn")
+        self.notif_big.set_text(f"{icon} {count} notifikasi")
+        self.dnd_label.set_text(
+            "DND aktif — notifikasi ditahan" if dnd else "DND nonaktif")
+
+    def _refresh_link(self):
+        # WiFi: baris aktif nmcli diawali "*:"
+        wifi = "Tidak terhubung"
+        for line in run(
+                ["nmcli", "-t", "-f", "IN-USE,SSID,SIGNAL", "dev", "wifi"],
+                timeout=4).splitlines():
+            if line.startswith("*:"):
+                rest = line[2:]
+                ssid, _, signal = rest.rpartition(":")
+                wifi = f"{ssid or 'Tersembunyi'} · {signal}%"
+                break
+        self.wifi_label.set_text(wifi)
+
+        # Bluetooth: perangkat terhubung + baterai bila tersedia
+        bt = "Tidak terhubung"
+        if "Powered: yes" in run(["bluetoothctl", "show"], timeout=4):
+            devices = run(["bluetoothctl", "devices", "Connected"],
+                          timeout=4)
+            first = devices.splitlines()[0] if devices else ""
+            fields = first.split(" ", 2)
+            if len(fields) == 3 and fields[0] == "Device":
+                mac, name = fields[1], fields[2]
+                info = run(["bluetoothctl", "info", mac], timeout=4)
+                m = re.search(r"Battery Percentage: 0x[0-9a-fA-F]+ \((\d+)\)",
+                              info)
+                bt = f"{name} · {m.group(1)}%" if m else name
+            else:
+                bt = "Menyala, tidak ada perangkat"
+        else:
+            bt = "Bluetooth mati"
+        self.bt_label.set_text(bt)
+
+        # Baterai laptop dari /sys
+        batt_text = "—"
+        frac = 0.0
+        for cap_file in sorted(
+                pathlib.Path("/sys/class/power_supply").glob("BAT*/capacity")):
+            try:
+                cap = int(cap_file.read_text().strip())
+                status = (cap_file.parent / "status").read_text().strip()
+                status_id = {
+                    "Charging": "Mengisi",
+                    "Discharging": "Baterai",
+                    "Not charging": "Penuh (AC)",
+                    "Full": "Penuh",
+                }.get(status, status)
+                batt_text = f"{cap}% · {status_id}"
+                frac = cap / 100
+                break
+            except Exception:
+                continue
+        self.batt_label.set_text(batt_text)
+        self.batt_bar.set_fraction(frac)
+
+    def _refresh_top(self):
+        out = run(["ps", "-eo", "pid=,rss=,comm=", "--sort=-rss"], timeout=3)
+        for line in out.splitlines()[:20]:
+            parts = line.split()
+            if len(parts) >= 3 and int(parts[0]) != os.getpid():
+                rss_mb = int(parts[1]) / 1024
+                self.top_label.set_text(
+                    f"Terberat: {parts[2]} · {rss_mb:.0f} MB")
+                return
+
+    def _refresh_mem_label(self):
+        state_file = HOME / ".local/state/mem-mode"
+        try:
+            current = state_file.read_text().strip()
+        except Exception:
+            current = ""
+        self.mem_btn.set_label(
+            f"{I_GAUGE}  Hemat{' ON' if current == 'hemat' else ''}")
+        if current == "hemat":
+            self.mem_btn.add_css_class("on")
+        else:
+            self.mem_btn.remove_css_class("on")
+
+    def _refresh_calendar(self):
+        now = datetime.date.today()
+        weeks = calendar_mod.monthcalendar(now.year, now.month)
+        lines = ["Sn Sl Rb Km Jm Sb Mg"]
+        for week in weeks:
+            cells = []
+            for day in week:
+                if day == 0:
+                    cells.append("  ")
+                elif day == now.day:
+                    cells.append(f"<b>{day:2d}</b>")
+                else:
+                    cells.append(f"{day:2d}")
+            lines.append(" ".join(cells))
+        header = f"{MONTH_ID[now.month - 1]} {now.year}"
+        self.calendar_label.set_markup(
+            f"<b>{header}</b>\n" + "\n".join(lines))
+
+
+def main():
+    lock_path = HOME / ".cache/deck.lock"
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    lock_fd = open(lock_path, "w")
+    try:
+        fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        print("DECK sudah terbuka", file=sys.stderr)
+        return 0
+    app = Deck()
+    return app.run([])
+    # lock_fd sengaja tidak ditutup: kunci hidup selama proses.
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,197 @@
+@import url("colors.css");
+
+window {
+    background: transparent;
+}
+
+.deck-panel {
+    background: alpha(@surface_container, 0.94);
+    border: 1px solid alpha(@outline_variant, 0.6);
+    border-radius: 20px;
+    padding: 26px 30px;
+    color: @on_surface;
+}
+
+.clock-big {
+    font-size: 60px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.stage .clock-big {
+    font-size: 72px;
+}
+
+.date-label {
+    font-size: 14px;
+    color: @on_surface_variant;
+}
+
+.header-chip {
+    font-size: 15px;
+    color: @on_surface_variant;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: alpha(@surface_variant, 0.35);
+}
+
+.header-chip.warn {
+    color: @error;
+}
+
+.zone {
+    background: alpha(@surface_variant, 0.22);
+    border: 1px solid alpha(@outline_variant, 0.45);
+    border-radius: 16px;
+    padding: 16px 18px;
+}
+
+.zone-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: @primary;
+}
+
+.stage .zone-title {
+    font-size: 12px;
+}
+
+.media-title {
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.stage .media-title {
+    font-size: 26px;
+}
+
+.media-artist {
+    font-size: 13px;
+    color: @on_surface_variant;
+}
+
+.media-glyph {
+    font-size: 44px;
+    color: @primary;
+}
+
+.stage .media-glyph {
+    font-size: 64px;
+}
+
+.muted {
+    color: @on_surface_variant;
+}
+
+.warn {
+    color: @error;
+}
+
+.big-value {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.stage .big-value {
+    font-size: 21px;
+}
+
+.row-name {
+    color: @on_surface_variant;
+    font-size: 13px;
+}
+
+.row-value {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.calendar {
+    font-family: monospace;
+    font-size: 13px;
+    color: @on_surface_variant;
+}
+
+progressbar trough {
+    min-height: 7px;
+    border-radius: 4px;
+    background: alpha(@surface_variant, 0.55);
+}
+
+progressbar.cpu progress {
+    background: @primary;
+    border-radius: 4px;
+}
+
+progressbar.ram progress {
+    background: @tertiary;
+    border-radius: 4px;
+}
+
+progressbar.battery progress {
+    background: @secondary;
+    border-radius: 4px;
+}
+
+scale trough {
+    min-height: 6px;
+    border-radius: 3px;
+}
+
+scale highlight {
+    background: @primary;
+}
+
+button {
+    border: none;
+    box-shadow: none;
+}
+
+button.media-btn {
+    padding: 8px 14px;
+    border-radius: 11px;
+    background: alpha(@surface_variant, 0.4);
+    color: @on_surface;
+    font-size: 16px;
+}
+
+button.media-btn:hover {
+    background: @primary;
+    color: @on_primary;
+}
+
+button.action {
+    padding: 9px 16px;
+    border-radius: 12px;
+    background: transparent;
+    border: 1px solid alpha(@outline_variant, 0.6);
+    color: @on_surface_variant;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+button.action:hover {
+    background: @primary;
+    color: @on_primary;
+    border-color: @primary;
+}
+
+button.action.on {
+    color: @tertiary;
+    border-color: alpha(@tertiary, 0.6);
+}
+
+button.ghost {
+    padding: 5px 12px;
+    border-radius: 9px;
+    background: alpha(@surface_variant, 0.35);
+    color: @on_surface_variant;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+button.ghost:hover {
+    background: @primary;
+    color: @on_primary;
+}

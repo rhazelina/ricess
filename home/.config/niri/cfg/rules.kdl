@@ -29,6 +29,17 @@ window-rule {
     open-focused false
 }
 
+// DECK: dashboard sesaat (Mod+D). Floating di tengah output terfokus,
+// blur di belakangnya seperti widgets lama.
+window-rule {
+    match app-id="dev.rice.deck"
+    open-floating true
+    default-floating-position x=370 y=210 relative-to="top-left"
+    background-effect {
+        blur true
+    }
+}
+
 // Blur the wallpaper behind Noctalia's bar and desktop widgets.
 layer-rule {
     match namespace="^noctalia-"
