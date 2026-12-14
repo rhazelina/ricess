@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# nightlight-toggle — nyala/mati mode malam gammastep (4200K) untuk modul Waybar.
+# nightlight-toggle — nyala/mati mode malam gammastep (3200K) untuk modul Waybar.
 # Status dibaca dari proses gammastep yang hidup (bukan file state),
 # jadi reboot tidak meninggalkan status basi.
 set -euo pipefail
@@ -8,14 +8,14 @@ if [ "${1:-status}" = "toggle" ]; then
     if pgrep -x gammastep >/dev/null; then
         pkill -x gammastep >/dev/null 2>&1 || true
     else
-        gammastep -O 4200 >/dev/null 2>&1 &
+        gammastep -O 3200 >/dev/null 2>&1 &
         disown 2>/dev/null || true
     fi
     sleep 0.3
 fi
 
 if pgrep -x gammastep >/dev/null; then
-    printf '{"text":"☾","class":"night-on","tooltip":"Mode malam aktif (4200K) — klik untuk mati"}\n'
+    printf '{"text":"","class":"night-on","tooltip":"Mode malam aktif (3200K) — klik untuk mati"}\n'
 else
-    printf '{"text":"☀","class":"night-off","tooltip":"Mode malam — klik untuk menyalakan (4200K)"}\n'
+    printf '{"text":"","class":"night-off","tooltip":"Mode malam — klik untuk menyalakan (3200K)"}\n'
 fi

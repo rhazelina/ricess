@@ -2,59 +2,48 @@
 
 * {
     font-family: "MesloLGS Nerd Font Mono", "Noto Sans", sans-serif;
-    font-size: 14px;
+    font-size: 13px;
     min-height: 0;
 }
 
 window#waybar {
-    background: alpha(@surface_container, 0.75);
-    color: @on_surface;
-    border-radius: 16px;
-}
-
-#group-sysinfo,
-#group-info,
-#workspaces,
-#custom-launcher,
-#custom-wallpaper,
-#custom-power,
-#mpris,
-#clock,
-#custom-notifications,
-#custom-idle,
-#custom-nightlight,
-#custom-sysinfo,
-#custom-weather,
-#custom-updates,
-#bluetooth,
-#network,
-#pulseaudio,
-#backlight,
-#battery,
-#tray {
-    background: alpha(@surface_variant, 0.9);
-    border: 1px solid alpha(@outline, 0.45);
+    background: alpha(@surface_container, 0.88);
+    border: 1px solid alpha(@outline_variant, 0.55);
     border-radius: 14px;
-    margin: 5px 2px;
-    padding: 6px 12px;
+    color: @on_surface;
 }
 
+/* workspaces: angka samar; terlihat di output lain = aksen lembut,
+   fokus = pill primary solid, urgent = error */
 #workspaces {
-    padding: 4px 6px;
+    margin: 7px 2px 7px 8px;
 }
 
 #workspaces button {
-    padding: 2px 9px;
-    margin: 0 2px;
-    color: @on_surface_variant;
-    background: transparent;
+    min-width: 24px;
+    min-height: 22px;
+    padding: 1px 0;
+    margin: 0 1px;
     border: none;
-    border-radius: 10px;
+    border-radius: 8px;
+    background: transparent;
+    color: alpha(@on_surface_variant, 0.75);
+    font-size: 12px;
 }
 
-#workspaces button.active {
+#workspaces button.empty {
+    color: alpha(@on_surface_variant, 0.45);
+}
+
+#workspaces button.active:not(.focused) {
+    background: alpha(@primary, 0.28);
+    color: @on_surface;
+}
+
+#workspaces button.focused {
     background: @primary;
     color: @on_primary;
+    font-weight: bold;
 }
 
 #workspaces button.urgent {
@@ -62,36 +51,78 @@ window#waybar {
     color: @on_error;
 }
 
-#custom-launcher {
-    color: @tertiary;
+#workspaces button:hover {
+    background: alpha(@primary_container, 0.85);
+    color: @on_primary_container;
 }
 
-#custom-wallpaper {
-    color: @primary;
+/* tombol ikon-only: glyph lebih besar agar semua ikon tampak sebanding */
+#custom-launcher,
+#custom-wallpaper,
+#custom-power,
+#custom-expand,
+#bluetooth {
+    font-size: 15px;
 }
 
+/* glyph wifi FA punya padding internal besar, butuh ukuran ekstra */
+#network {
+    font-size: 16px;
+}
+
+#custom-launcher,
+#custom-wallpaper,
 #custom-power {
+    padding: 5px 9px;
+    margin: 4px 1px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
     color: @on_surface_variant;
 }
 
 #custom-launcher:hover,
 #custom-wallpaper:hover,
 #custom-power:hover,
-#custom-notifications:hover {
+#custom-notifications:hover,
+#group-tray-drawer:hover {
     background: alpha(@primary_container, 0.85);
+    color: @on_primary_container;
 }
 
+/* modul teks/ikon campuran: tanpa pill, tanpa latar */
+#custom-sysinfo,
+#custom-weather,
+#custom-updates,
+#custom-notifications,
+#network,
+#pulseaudio,
+#backlight,
+#battery,
+#clock,
 #mpris {
+    padding: 5px 7px;
+    margin: 4px 1px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
     color: @on_surface;
 }
 
-#mpris.paused {
+#custom-sysinfo,
+#custom-weather {
     color: @on_surface_variant;
 }
 
-#clock {
+#custom-updates.has-updates {
+    color: @primary;
     font-weight: bold;
-    color: @on_surface;
+}
+
+#custom-updates.uptodate {
+    color: transparent;
+    padding: 0;
+    margin: 0;
 }
 
 #custom-notifications.dnd,
@@ -99,63 +130,82 @@ window#waybar {
     color: @error;
 }
 
-#custom-notifications.empty {
-    color: @on_surface_variant;
+#network.disconnected {
+    color: alpha(@error, 0.85);
 }
 
-#custom-updates.has-updates {
+#bluetooth.disabled,
+#bluetooth.off {
+    color: alpha(@on_surface_variant, 0.45);
+}
+
+#bluetooth.connected {
     color: @primary;
 }
 
-#custom-updates.uptodate {
+#mpris {
     color: @on_surface_variant;
 }
 
-#custom-idle.idle-paused {
+#mpris.playing {
     color: @primary;
 }
 
-#custom-nightlight.night-on {
-    color: @tertiary;
+#clock {
+    font-weight: bold;
+    padding: 5px 10px;
 }
 
 #pulseaudio.muted {
-    color: @on_surface_variant;
+    color: alpha(@on_surface_variant, 0.6);
 }
 
-#battery.warning {
-    color: @tertiary;
-}
+#battery.charging { color: @primary; }
+#battery.warning { color: @tertiary; }
+#battery.critical { color: @error; }
 
-#battery.critical {
-    color: @error;
-}
-
-#tray {
-    padding: 4px 14px;
-}
-
-#group-tray-drawer {
-    background: alpha(@surface_variant, 0.9);
-    border: 1px solid alpha(@outline, 0.45);
-    border-radius: 14px;
-    margin: 5px 2px;
-    padding: 4px 8px;
+/* grup: transparan, hanya wadah */
+#group-sysinfo,
+#group-info {
+    background: transparent;
+    border: none;
+    margin: 4px 1px;
+    padding: 0;
 }
 
 #group-sysinfo #cpu,
 #group-sysinfo #memory,
 #group-info #custom-weather,
-#group-info #custom-updates,
+#group-info #custom-updates {
+    background: transparent;
+    border: none;
+    margin: 0;
+    padding: 5px 7px;
+}
+
+/* tray drawer: chevron di ujung kanan dengan ruang napas yang cukup */
+#group-tray-drawer {
+    background: transparent;
+    border: none;
+    border-radius: 10px;
+    margin: 4px 1px;
+    padding: 5px 14px 5px 10px;
+    color: @on_surface_variant;
+}
+
+#group-tray-drawer #tray,
 #group-tray-drawer #bluetooth,
 #group-tray-drawer #custom-nightlight,
-#group-tray-drawer #custom-idle,
-#group-tray-drawer #tray {
+#group-tray-drawer #custom-idle {
     background: transparent;
     border: none;
     margin: 0;
     padding: 0 6px;
 }
+
+#custom-idle.idle-paused { color: @primary; }
+#custom-nightlight.night-on { color: @tertiary; }
+#custom-nightlight.night-off { color: alpha(@on_surface_variant, 0.55); }
 
 tooltip {
     background: @surface_container;

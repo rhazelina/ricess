@@ -15,9 +15,9 @@ if [ "${1:-status}" = "toggle" ] && [ -n "$pid" ]; then
 fi
 
 if [ -z "$pid" ]; then
-    printf '{"text":"☕","class":"idle-off","tooltip":"swayidle tidak berjalan"}\n'
+    printf '{"text":"","class":"idle-off","tooltip":"swayidle tidak berjalan"}\n'
 elif [ "$(awk '/^State:/ {print $2}' "/proc/$pid/status")" = "T" ]; then
-    printf '{"text":"☕","class":"idle-paused","tooltip":"Idle dijeda (caffeine) — klik untuk lanjut"}\n'
+    printf '{"text":"","class":"idle-paused","tooltip":"Idle dijeda (caffeine) — klik untuk lanjut"}\n'
 else
-    printf '{"text":"☕","class":"idle-on","tooltip":"Idle aktif — klik untuk jeda (caffeine)"}\n'
+    printf '{"text":"","class":"idle-on","tooltip":"Idle aktif — klik untuk jeda (caffeine)"}\n'
 fi

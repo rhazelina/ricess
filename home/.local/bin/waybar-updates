@@ -1,6 +1,33 @@
 #!/usr/bin/env bash
 # waybar-updates — hitungan update pacman+AUR untuk modul Waybar.
+# Hasil di-cache 10 menit dan dikunci flock: dua instance Waybar
+# (satu per monitor) tidak lagi menjalankan checkupdates serentak
+# yang hasilnya bisa parsial/saling bertabrakan.
 set -euo pipefail
+
+cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/waybar"
+cache_file="$cache_dir/updates.json"
+mkdir -p "$cache_dir"
+
+fresh() {
+    [ -f "$cache_file" ] || return 1
+    local age=$(( $(date +%s) - $(stat -c %Y "$cache_file") ))
+    [ "$age" -lt 600 ]
+}
+
+if fresh; then
+    cat "$cache_file"
+    exit 0
+fi
+
+exec 9>"$cache_dir/updates.lock"
+flock 9
+
+# Instance lain mungkin sudah mengisi cache saat kita menunggu kunci.
+if fresh; then
+    cat "$cache_file"
+    exit 0
+fi
 
 pac_list="$(checkupdates 2>/dev/null || true)"
 if command -v yay >/dev/null 2>&1; then
@@ -22,10 +49,13 @@ aur_count="$(count_lines "$aur_list")"
 total=$((pac_count + aur_count))
 
 if [ "$total" -eq 0 ]; then
-    printf '{"text":"󰓅 0","class":"uptodate","tooltip":"Sistem mutakhir — tidak ada update"}\n'
-    exit 0
+    output=$(printf '{"text":"","class":"uptodate","tooltip":"Sistem mutakhir — tidak ada update"}')
+else
+    tooltip="$(printf '%s\n%s' "$pac_list" "$aur_list" | head -10)"
+    output=$(jq -cn --arg text " $total" --arg tooltip "$tooltip" \
+        '{text:$text, tooltip:$tooltip, class:"has-updates"}')
 fi
 
-tooltip="$(printf '%s\n%s' "$pac_list" "$aur_list" | head -10)"
-jq -cn --arg text "󰓅 $total" --arg tooltip "$tooltip" \
-    '{text:$text, tooltip:$tooltip, class:"has-updates"}'
+printf '%s\n' "$output" > "$cache_file.tmp.$$"
+mv "$cache_file.tmp.$$" "$cache_file"
+printf '%s\n' "$output"

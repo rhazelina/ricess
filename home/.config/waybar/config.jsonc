@@ -1,11 +1,11 @@
 {
     "layer": "top",
     "position": "top",
-    "height": 46,
-    "margin-top": 12,
-    "margin-left": 56,
-    "margin-right": 56,
-    "spacing": 8,
+    "height": 40,
+    "margin-top": 10,
+    "margin-left": 40,
+    "margin-right": 40,
+    "spacing": 6,
     "modules-left": [
         "niri/workspaces",
         "custom/launcher",
@@ -27,35 +27,30 @@
         "group/tray-drawer"
     ],
     "niri/workspaces": {
-        "format": "{icon}",
-        "format-icons": {
-            "active": "●",
-            "default": "●",
-            "urgent": "●"
-        },
+        "format": "{value}",
         "tooltip": false
     },
     "custom/launcher": {
-        "format": "󰣇",
+        "format": "",
         "tooltip-format": "Launcher (fuzzel)",
         "on-click": "fuzzel"
     },
     "custom/wallpaper": {
-        "format": "󰸸",
+        "format": "",
         "tooltip-format": "Ganti wallpaper",
         "on-click": "wallpaper-picker"
     },
     "custom/power": {
-        "format": "󰐥",
+        "format": "",
         "tooltip-format": "Session (wlogout)",
         "on-click": "power-menu"
     },
     "mpris": {
         "format": "{player_icon} {title}",
-        "format-paused": "󰝚 {title}",
+        "format-paused": " {title}",
         "format-stopped": "",
         "player-icons": {
-            "default": "󰝚"
+            "default": ""
         },
         "title-max-length": 16,
         "on-click": "playerctl play-pause",
@@ -84,7 +79,7 @@
         }
     },
     "custom/notifications": {
-        "format": "󰂚 {text}",
+        "format": " {text}",
         "exec": "swaync-client -swb",
         "return-type": "json",
         "on-click": "swaync-client -t -swb",
@@ -92,25 +87,26 @@
         "escape": true
     },
     "bluetooth": {
-        "format": "󰂯",
-        "format-disabled": "󰂲",
-        "format-connected": "󰂱",
+        "format": "",
+        "format-disabled": "",
+        "format-off": "",
+        "format-connected": "",
         "tooltip-format": "{status} {device_alias}",
         "on-click": "bluetooth-menu"
     },
     "network": {
-        "format-wifi": "󰖩",
+        "format-wifi": "",
         "format-ethernet": "󰈀",
-        "format-disconnected": "󰖪 off",
+        "format-disconnected": " off",
         "tooltip-format": "{essid} · {ifname} · {ipaddr}",
         "on-click": "wifi-menu"
     },
     "pulseaudio": {
         "format": "{icon} {volume}%",
-        "format-muted": "󰖁 muted",
+        "format-muted": " muted",
         "format-icons": {
-            "headphone": "󰋋",
-            "default": ["󰕿", "󰖀", "󰕾"]
+            "headphone": "",
+            "default": ["", ""]
         },
         "on-click": "pavucontrol",
         "on-scroll-up": "pactl set-sink-volume @DEFAULT_SINK@ +5%",
@@ -118,13 +114,14 @@
         "tooltip-format": "{desc} · {volume}%"
     },
     "backlight": {
-        "format": "󰃠 {percent}%",
+        "format": " {percent}%",
         "on-scroll-up": "brightnessctl set +5%",
         "on-scroll-down": "brightnessctl set 5%-",
         "tooltip": false
     },
     "battery": {
         "format": "{icon} {capacity}%",
+        "format-charging": " {capacity}%",
         "format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
         "states": {
             "warning": 30,
@@ -151,7 +148,7 @@
         ]
     },
     "custom/expand": {
-        "format": "❮",
+        "format": "",
         "tooltip": false
     },
     "custom/sysinfo": {

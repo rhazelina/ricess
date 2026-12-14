@@ -5,6 +5,31 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.6.0] — 2026-12-15
+
+### Berubah
+
+- Waybar dirapikan dua tahap: CPU+RAM digabung satu pill
+  `custom/sysinfo`; Bluetooth, nightlight, dan idle dipindah ke tray
+  drawer; judul mpris dipersingkat dan disembunyikan saat berhenti.
+- Redesign datar: satu permukaan bar tanpa pill per-modul, aksen warna
+  hanya pada state aktif (workspace fokus, baterai rendah, DND,
+  update tersedia).
+- Set ikon diseragamkan ke Font Awesome 4 di Meslo Nerd Font (roket
+  launcher, gambar wallpaper, daya, bel, wifi, volume, bohlam
+  brightness, unduh untuk updates, kopi idle, bulan nightlight, dan
+  chevron drawer) — semua glyph diverifikasi ada di font sebelum
+  dipakai. Ikon baterai MDI dipertahankan karena terbaca solid di
+  ukuran kecil.
+- Workspace kini ditampilkan sebagai angka 1–9: angka redup untuk
+  workspace kosong, aksen lembut untuk workspace terlihat di output
+  lain, dan pill primary solid khusus workspace fokus.
+- `waybar-updates` kini memakai cache bersama 10 menit + flock,
+  sehingga kedua instance Waybar tidak lagi menjalankan
+  `checkupdates` serentak dengan hasil berbeda antar-monitor.
+
+---
+
 ## [2.4.0] — 2026-12-12
 
 ### Ditambahkan
