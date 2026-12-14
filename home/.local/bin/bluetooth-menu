@@ -13,6 +13,12 @@ pick() {
     fuzzel --dmenu --prompt="$1" 2>/dev/null
 }
 
+confirm_bt() {
+    local choice
+    choice=$(printf 'Ya, lupakan\nBatal' | pick " Konfirmasi > ") || return 1
+    [ "$choice" = "Ya, lupakan" ]
+}
+
 # ── Get bluetooth state ──────────────────────
 get_state() {
     BT_POWERED=$(bluetoothctl show 2>/dev/null | grep -i "Powered:" | awk '{print $2}')
@@ -41,7 +47,15 @@ build_menu() {
     local connected
     connected=$(get_connected)
     if [[ -n "$connected" ]]; then
-        echo "󰂱  Connected: $connected"
+        local cmac cbatt=""
+        cmac=$(bluetoothctl devices Connected 2>/dev/null | head -1 | awk '{print $2}')
+        if [[ -n "$cmac" ]]; then
+            cbatt=$(bluetoothctl info "$cmac" 2>/dev/null | grep -i "Battery Percentage:" | awk -F'[()]' '{print $2}')
+            if [[ -n "$cbatt" ]]; then
+                cbatt=" ($cbatt%)"
+            fi
+        fi
+        echo "󰂱  Connected: $connected$cbatt"
     else
         echo "󰂯  Bluetooth ON — no devices"
     fi
@@ -100,6 +114,11 @@ build_menu() {
         done <<< "$scan_results"
     fi
 
+    if [[ -n "$(get_paired)" ]]; then
+        echo "$DIVIDER"
+        echo "󰆴  Forget all paired devices"
+    fi
+
     echo "$DIVIDER"
 
     if [[ -n "$(get_connected)" ]]; then
@@ -131,6 +150,17 @@ handle_selection() {
             bluetoothctl --timeout 8 scan on 2>/dev/null &
             sleep 5
             main ;;
+
+        "󰆴  Forget all paired devices")
+            if confirm_bt; then
+                while IFS= read -r line; do
+                    [[ -z "$line" ]] && continue
+                    local mac
+                    mac=$(echo "$line" | awk '{print $2}')
+                    bluetoothctl remove "$mac" 2>/dev/null
+                done < <(get_paired)
+                notify "Forgotten" "All paired devices removed"
+            fi ;;
 
         "󰂲  Disconnect all")
             while IFS= read -r line; do
@@ -164,9 +194,10 @@ handle_selection() {
 
             if [[ "$is_connected" == "yes" ]]; then
                 local action
-                action=$(printf "%s\n%s\n%s" \
+                action=$(printf "%s\n%s\n%s\n%s" \
                     "󰅙  Disconnect" \
-                    "󰆴  Remove (unpair)" \
+                    "󰆴  Forget (unpair)" \
+                    "󰄲  Trust/Untrust" \
                     "⬅  Back" \
                     | pick " $name > ")
 
@@ -174,17 +205,28 @@ handle_selection() {
                     "󰅙  Disconnect")
                         bluetoothctl disconnect "$mac" 2>/dev/null
                         notify "Disconnected" "$name disconnected" ;;
-                    "󰆴  Remove (unpair)")
+                    "󰆴  Forget (unpair)")
                         bluetoothctl remove "$mac" 2>/dev/null
-                        notify "Removed" "$name has been unpaired" ;;
+                        notify "Forgotten" "$name has been unpaired" ;;
+                    "󰄲  Trust/Untrust")
+                        local trust_now
+                        trust_now=$(echo "$info" | grep -i "Trusted:" | awk '{print $2}')
+                        if [[ "$trust_now" == "yes" ]]; then
+                            bluetoothctl untrust "$mac" 2>/dev/null
+                            notify "Untrusted" "$name no longer trusted"
+                        else
+                            bluetoothctl trust "$mac" 2>/dev/null
+                            notify "Trusted" "$name trusted"
+                        fi ;;
                     "⬅  Back")
                         main ;;
                 esac
             elif [[ "$is_paired" == "yes" ]]; then
                 local action
-                action=$(printf "%s\n%s\n%s" \
+                action=$(printf "%s\n%s\n%s\n%s" \
                     "󰂱  Connect" \
-                    "󰆴  Remove (unpair)" \
+                    "󰆴  Forget (unpair)" \
+                    "󰄲  Trust/Untrust" \
                     "⬅  Back" \
                     | pick " $name > ")
 
@@ -203,9 +245,19 @@ handle_selection() {
                         else
                             notify "Failed ✗" "Could not connect to $name"
                         fi ;;
-                    "󰆴  Remove (unpair)")
+                    "󰆴  Forget (unpair)")
                         bluetoothctl remove "$mac" 2>/dev/null
-                        notify "Removed" "$name has been unpaired" ;;
+                        notify "Forgotten" "$name has been unpaired" ;;
+                    "󰄲  Trust/Untrust")
+                        local trust_now
+                        trust_now=$(echo "$info" | grep -i "Trusted:" | awk '{print $2}')
+                        if [[ "$trust_now" == "yes" ]]; then
+                            bluetoothctl untrust "$mac" 2>/dev/null
+                            notify "Untrusted" "$name no longer trusted"
+                        else
+                            bluetoothctl trust "$mac" 2>/dev/null
+                            notify "Trusted" "$name trusted"
+                        fi ;;
                     "⬅  Back")
                         main ;;
                 esac

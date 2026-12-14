@@ -13,6 +13,21 @@ pick() {  # fuzzel dmenu helper
     fuzzel --dmenu --prompt="$1" 2>/dev/null
 }
 
+confirm_forget() {
+    local choice
+    choice=$(printf 'Ya, lupakan\nBatal' | pick " Konfirmasi > ") || return 1
+    [ "$choice" = "Ya, lupakan" ]
+}
+
+show_info() {
+    get_status
+    local dev info
+    dev=$(nmcli -t -f DEVICE,TYPE device status | grep ':wifi$' | cut -d':' -f1 | head -1)
+    info=$(nmcli -t -f IP4.ADDRESS,IP4.GATEWAY,IP4.DNS dev show "$dev" 2>/dev/null)
+    notify "Connection info" "$CURRENT_SSID
+$info"
+}
+
 # ── Get current connection info ──────────────
 get_status() {
     WIFI_STATE=$(nmcli radio wifi)
@@ -51,6 +66,9 @@ build_menu() {
 
         if [[ -n "$CURRENT_SSID" ]]; then
             echo "󰅙  Disconnect"
+            echo "󰆴  Forget: $CURRENT_SSID"
+            echo "󰋎  Connection info"
+            echo "󰌾  Show WiFi password"
         fi
         echo "󱛅  Saved connections"
         echo "󰖪  Turn WiFi OFF"
@@ -74,6 +92,22 @@ handle_selection() {
             nmcli dev wifi rescan 2>/dev/null
             sleep 2
             main
+            return ;;
+
+        "󰅙  Forget: "*)
+            local forget_ssid="${choice#󰅙  Forget: }"
+            if confirm_forget; then
+                nmcli con delete "$forget_ssid" 2>/dev/null
+                notify "Forgotten" "$forget_ssid has been removed"
+            fi
+            return ;;
+
+        "󰋎  Connection info")
+            show_info
+            return ;;
+
+        "󰌾  Show WiFi password")
+            alacritty --title "WiFi password" -e bash -c 'nmcli device wifi show-password; sleep 2; read -n1 -s -r -p "Tekan Enter untuk tutup"' &
             return ;;
 
         "󰅙  Disconnect")
@@ -164,6 +198,8 @@ show_saved() {
         [[ -n "$conn" ]] && saved_menu+="󰤨  $conn\n"
     done < <(nmcli -t -f NAME,TYPE con show | grep ':.*wireless' | cut -d: -f1)
 
+    saved_menu+="󰆴  Forget all saved (except current)\n"
+
     local choice
     choice=$(echo -e "$saved_menu" | pick " Saved > ")
 
@@ -176,6 +212,18 @@ show_saved() {
         "$DIVIDER")
             show_saved
             return ;;
+        "󰆴  Forget all saved (except current)")
+            if confirm_forget; then
+                get_status
+                while IFS= read -r conn; do
+                    if [[ -n "$conn" && "$conn" != "$CURRENT_SSID" ]]; then
+                        nmcli con delete "$conn" 2>/dev/null
+                    fi
+                done < <(nmcli -t -f NAME,TYPE con show | grep ':.*wireless' | cut -d':' -f1)
+                notify "Forgotten" "Saved networks removed (current connection kept)"
+            fi
+            show_saved ;;
+
         *)
             local ssid="${choice#󰤨  }"
             local action
