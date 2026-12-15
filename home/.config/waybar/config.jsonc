@@ -96,6 +96,8 @@
     },
     "network": {
         "format-wifi": "",
+        "rfkill": true,
+        "format-disabled": " off",
         "format-ethernet": "󰈀",
         "format-disconnected": " off",
         "tooltip-format": "{essid} · {ifname} · {ipaddr}",

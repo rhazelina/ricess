@@ -144,6 +144,10 @@ window#waybar {
     color: alpha(@error, 0.85);
 }
 
+#network.disabled {
+    color: alpha(@on_surface_variant, 0.55);
+}
+
 #bluetooth.disabled,
 #bluetooth.off {
     color: alpha(@on_surface_variant, 0.45);

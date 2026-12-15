@@ -8,6 +8,17 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.15.2] — 2026-12-15
+
+### Fixed
+
+- Waybar network module now uses `rfkill: true` with an explicit
+  `format-disabled` ("wifi off", dimmed via `#network.disabled`) so
+  the indicator stays visible when Wi-Fi is toggled off instead of
+  disappearing entirely.
+
+---
+
 ## [2.15.1] — 2026-12-15
 
 ### Changed
