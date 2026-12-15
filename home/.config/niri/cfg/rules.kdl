@@ -34,7 +34,7 @@ window-rule {
 window-rule {
     match app-id="dev.rice.deck"
     open-floating true
-    default-floating-position x=370 y=210 relative-to="top-left"
+    default-floating-position x=370 y=190 relative-to="top-left"
     background-effect {
         blur true
     }

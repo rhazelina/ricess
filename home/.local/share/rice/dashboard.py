@@ -152,7 +152,7 @@ class Deck(Gtk.Application):
         output = self._focused_output_name()
         win = Gtk.ApplicationWindow(application=self, title="DECK")
         self.win = win
-        win.set_default_size(1180, 660)
+        win.set_default_size(1180, 700)
 
         # DECK adalah window floating biasa (rule di rules.kdl): muncul
         # di workspace/output terfokus dengan fokus keyboard alami.
@@ -168,7 +168,7 @@ class Deck(Gtk.Application):
         )
 
         panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
-        panel.set_size_request(1180, 660)
+        panel.set_size_request(1180, 700)
         panel.set_halign(Gtk.Align.CENTER)
         panel.set_valign(Gtk.Align.CENTER)
         panel.add_css_class("deck-panel")
@@ -243,18 +243,34 @@ class Deck(Gtk.Application):
         left.append(self.clock_label)
         left.append(self.date_label)
 
-        self.weather_label = Gtk.Label(label="--°")
-        self.weather_label.add_css_class("header-chip")
-        self.notif_label = Gtk.Label(label=f"{I_BELL} …")
-        self.notif_label.add_css_class("header-chip")
+        weather_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        weather_box.add_css_class("header-chip")
+        weather_box.set_valign(Gtk.Align.CENTER)
+        self.weather_icon_label = Gtk.Label(label=I_SUN)
+        self.weather_icon_label.add_css_class("weather-icon")
+        self.weather_temp_label = Gtk.Label(label="--°")
+        self.weather_temp_label.add_css_class("chip-value")
+        weather_box.append(self.weather_icon_label)
+        weather_box.append(self.weather_temp_label)
+
+        notif_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        notif_box.add_css_class("header-chip")
+        notif_box.set_valign(Gtk.Align.CENTER)
+        self.notif_chip = notif_box
+        self.notif_icon_label = Gtk.Label(label=I_BELL)
+        self.notif_icon_label.add_css_class("notif-icon")
+        self.notif_count_label = Gtk.Label(label="…")
+        self.notif_count_label.add_css_class("chip-value")
+        notif_box.append(self.notif_icon_label)
+        notif_box.append(self.notif_count_label)
 
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         box.append(left)
         spacer = Gtk.Box()
         spacer.set_hexpand(True)
         box.append(spacer)
-        box.append(self.weather_label)
-        box.append(self.notif_label)
+        box.append(weather_box)
+        box.append(notif_box)
         return box
 
     def _build_main_grid(self):
@@ -345,15 +361,32 @@ class Deck(Gtk.Application):
         vitals.append(self.ram_bar)
 
         self.spark = Gtk.DrawingArea()
-        self.spark.set_size_request(-1, 40)
+        self.spark.set_size_request(-1, 48)
         self.spark.set_draw_func(self._draw_spark, None, None)
         vitals.append(self.spark)
 
-        self.top_label = Gtk.Label(label="Proses terberat: …")
-        self.top_label.set_xalign(0)
-        self.top_label.add_css_class("muted")
-        self.top_label.set_wrap(True)
-        vitals.append(self.top_label)
+        legend = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+        cpu_leg = Gtk.Label(label="— CPU")
+        cpu_leg.add_css_class("legend-cpu")
+        ram_leg = Gtk.Label(label="— RAM")
+        ram_leg.add_css_class("legend-ram")
+        legend.append(cpu_leg)
+        legend.append(ram_leg)
+        vitals.append(legend)
+
+        top_title = Gtk.Label(label="PROSES TERBERAT")
+        top_title.set_xalign(0)
+        top_title.add_css_class("zone-title")
+        vitals.append(top_title)
+        self.top_labels = []
+        for i in range(3):
+            lab = Gtk.Label(label="…")
+            lab.set_xalign(0)
+            lab.add_css_class("top-row")
+            if i > 0:
+                lab.add_css_class("muted")
+            self.top_labels.append(lab)
+            vitals.append(lab)
         grid.attach(vitals, 1, 0, 1, 1)
 
         # --- Link ---
@@ -370,6 +403,14 @@ class Deck(Gtk.Application):
         self.batt_bar = Gtk.ProgressBar()
         self.batt_bar.add_css_class("battery")
         link.append(self.batt_bar)
+        self.batt_time_label = Gtk.Label(label="")
+        self.batt_time_label.set_xalign(0)
+        self.batt_time_label.add_css_class("muted")
+        link.append(self.batt_time_label)
+
+        link_spacer = Gtk.Box()
+        link_spacer.set_vexpand(True)
+        link.append(link_spacer)
 
         link_btns = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         wifi_btn = Gtk.Button(label="WiFi")
@@ -401,10 +442,32 @@ class Deck(Gtk.Application):
         grid.set_hexpand(True)
 
         cal_zone = self._zone("KALENDER")
-        self.calendar_label = Gtk.Label()
-        self.calendar_label.set_xalign(0)
-        self.calendar_label.add_css_class("calendar")
-        cal_zone.append(self.calendar_label)
+        self.cal_title = Gtk.Label()
+        self.cal_title.set_xalign(0.5)
+        self.cal_title.add_css_class("cal-title")
+        cal_zone.append(self.cal_title)
+        self.cal_grid = Gtk.Grid(column_spacing=4, row_spacing=4)
+        self.cal_grid.set_column_homogeneous(True)
+        for col, name in enumerate(["Sn", "Sl", "Rb", "Km", "Jm", "Sb", "Mg"]):
+            dow = Gtk.Label(label=name)
+            dow.set_halign(Gtk.Align.CENTER)
+            dow.add_css_class("cal-dow")
+            if col >= 5:
+                dow.add_css_class("cal-weekend")
+            self.cal_grid.attach(dow, col, 0, 1, 1)
+        self.cal_cells = []
+        for row_i in range(6):
+            cells = []
+            for col in range(7):
+                lab = Gtk.Label(label="")
+                lab.set_halign(Gtk.Align.CENTER)
+                lab.add_css_class("cal-day")
+                if col >= 5:
+                    lab.add_css_class("cal-weekend")
+                self.cal_grid.attach(lab, col, row_i + 1, 1, 1)
+                cells.append(lab)
+            self.cal_cells.append(cells)
+        cal_zone.append(self.cal_grid)
         grid.attach(cal_zone, 0, 0, 1, 1)
 
         upd_zone = self._zone("UPDATE")
@@ -416,17 +479,58 @@ class Deck(Gtk.Application):
         self.updates_sub.set_xalign(0)
         self.updates_sub.add_css_class("muted")
         upd_zone.append(self.updates_sub)
+        self.updates_list = Gtk.Label(label="")
+        self.updates_list.set_xalign(0)
+        self.updates_list.set_wrap(True)
+        self.updates_list.add_css_class("muted")
+        self.updates_list.add_css_class("update-list")
+        upd_zone.append(self.updates_list)
+        upd_spacer = Gtk.Box()
+        upd_spacer.set_vexpand(True)
+        upd_zone.append(upd_spacer)
+        upd_btn = Gtk.Button(label="Jalankan update")
+        upd_btn.add_css_class("ghost")
+        upd_btn.set_tooltip_text("Buka terminal dan jalankan yay")
+        upd_btn.connect("clicked", lambda *_: self._updates_run())
+        upd_zone.append(upd_btn)
         grid.attach(upd_zone, 1, 0, 1, 1)
 
         notif_zone = self._zone("NOTIFIKASI")
+        notif_top = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+        self.notif_glyph = Gtk.Label(label=I_BELL)
+        self.notif_glyph.add_css_class("notif-glyph")
+        notif_count_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         self.notif_big = Gtk.Label(label="…")
         self.notif_big.set_xalign(0)
         self.notif_big.add_css_class("big-value")
-        notif_zone.append(self.notif_big)
+        notif_count_box.append(self.notif_big)
         self.dnd_label = Gtk.Label(label="")
-        self.dnd_label.set_xalign(0)
-        self.dnd_label.add_css_class("muted")
-        notif_zone.append(self.dnd_label)
+        self.dnd_label.set_halign(Gtk.Align.START)
+        self.dnd_label.add_css_class("badge")
+        notif_count_box.append(self.dnd_label)
+        notif_top.append(self.notif_glyph)
+        notif_top.append(notif_count_box)
+        notif_zone.append(notif_top)
+        notif_spacer = Gtk.Box()
+        notif_spacer.set_vexpand(True)
+        notif_zone.append(notif_spacer)
+        notif_btns = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        panel_btn = Gtk.Button(label="Panel")
+        panel_btn.add_css_class("ghost")
+        panel_btn.set_tooltip_text("Buka panel notifikasi swaync")
+        panel_btn.connect("clicked", lambda *_: self._notif_panel())
+        dnd_btn = Gtk.Button(label="Toggle DND")
+        dnd_btn.add_css_class("ghost")
+        dnd_btn.set_tooltip_text("Aktif/nonaktifkan mode jangan ganggu")
+        dnd_btn.connect("clicked", lambda *_: self._notif_dnd())
+        clear_btn = Gtk.Button(label="Bersihkan")
+        clear_btn.add_css_class("ghost")
+        clear_btn.set_tooltip_text("Hapus semua notifikasi")
+        clear_btn.connect("clicked", lambda *_: self._notif_clear())
+        notif_btns.append(panel_btn)
+        notif_btns.append(dnd_btn)
+        notif_btns.append(clear_btn)
+        notif_zone.append(notif_btns)
         grid.attach(notif_zone, 2, 0, 1, 1)
         return grid
 
@@ -496,6 +600,22 @@ class Deck(Gtk.Application):
 
     def action_power_menu(self):
         self._close_then(["power-menu"])
+
+    def _updates_run(self):
+        self._close_then(
+            ["alacritty", "--title", "Updates", "-e", "bash", "-c",
+             "yay; sleep 5"])
+
+    def _notif_panel(self):
+        self._close_then(["swaync-client", "-t"])
+
+    def _notif_dnd(self):
+        run(["swaync-client", "-d"], timeout=3)
+        self._refresh_notifications()
+
+    def _notif_clear(self):
+        run(["swaync-client", "-C"], timeout=3)
+        self._refresh_notifications()
 
     def _reflect_toggle(self, button, json_out, active_class):
         try:
@@ -653,42 +773,66 @@ class Deck(Gtk.Application):
     def _refresh_weather(self):
         raw = run(["waybar-weather"], timeout=5)
         text = "--°"
+        tooltip = ""
         try:
-            text = json.loads(raw).get("text", text) or text
+            data = json.loads(raw)
+            text = data.get("text", text) or text
+            tooltip = data.get("tooltip", "")
         except Exception:
             pass
-        self.weather_label.set_text(text)
+        parts = text.split(" ", 1)
+        if len(parts) == 2 and len(parts[0]) <= 2:
+            icon, temp = parts
+        else:
+            icon, temp = I_SUN, text
+        self.weather_icon_label.set_text(icon)
+        self.weather_temp_label.set_text(temp)
+        if tooltip:
+            self.weather_icon_label.set_tooltip_text(tooltip)
+            self.weather_temp_label.set_tooltip_text(tooltip)
 
     def _refresh_updates(self):
         cache = HOME / ".cache/waybar/updates.json"
         text = ""
+        tooltip = ""
         try:
-            text = json.loads(cache.read_text()).get("text", "")
+            data = json.loads(cache.read_text())
+            text = data.get("text", "")
+            tooltip = data.get("tooltip", "")
         except Exception:
             raw = run(["waybar-updates"], timeout=15)
             try:
-                text = json.loads(raw).get("text", "")
+                data = json.loads(raw)
+                text = data.get("text", "")
+                tooltip = data.get("tooltip", "")
             except Exception:
                 text = ""
         if text:
             self.updates_label.set_text(text)
             self.updates_label.remove_css_class("muted")
+            names = [line.split()[0] for line in tooltip.splitlines()
+                     if line.strip()][:3]
+            self.updates_list.set_text(
+                "\n".join(f"• {n}" for n in names))
         else:
             self.updates_label.set_text(f"{I_CHECK} Mutakhir")
             self.updates_label.add_css_class("muted")
+            self.updates_list.set_text("")
 
     def _refresh_notifications(self):
         count = run(["swaync-client", "-c"], timeout=3) or "0"
         dnd = run(["swaync-client", "-D"], timeout=3) == "true"
         icon = I_BELL_OFF if dnd else I_BELL
-        self.notif_label.set_text(f"{icon} {count}")
-        if dnd:
-            self.notif_label.add_css_class("warn")
-        else:
-            self.notif_label.remove_css_class("warn")
-        self.notif_big.set_text(f"{icon} {count} notifikasi")
-        self.dnd_label.set_text(
-            "DND aktif — notifikasi ditahan" if dnd else "DND nonaktif")
+        self.notif_icon_label.set_text(icon)
+        self.notif_count_label.set_text(count)
+        self.notif_glyph.set_text(icon)
+        self.notif_big.set_text(f"{count} notifikasi")
+        self.dnd_label.set_text("DND aktif" if dnd else "DND nonaktif")
+        for widget in (self.notif_chip, self.notif_glyph, self.dnd_label):
+            if dnd:
+                widget.add_css_class("warn")
+            else:
+                widget.remove_css_class("warn")
 
     def _refresh_link(self):
         # WiFi: baris aktif nmcli diawali "*:"
@@ -743,16 +887,36 @@ class Deck(Gtk.Application):
                 continue
         self.batt_label.set_text(batt_text)
         self.batt_bar.set_fraction(frac)
+        self.batt_time_label.set_text(self._battery_time())
+
+    def _battery_time(self):
+        devices = run(["upower", "-e"], timeout=3)
+        path = next((l.strip() for l in devices.splitlines()
+                     if "battery_" in l), "")
+        if not path:
+            return ""
+        info = run(["upower", "-i", path], timeout=3)
+        for line in info.splitlines():
+            stripped = line.strip()
+            if stripped.startswith(("time to empty:", "time to full:")):
+                value = stripped.split(":", 1)[1].strip()
+                return f"Sisa waktu {value}"
+        return ""
 
     def _refresh_top(self):
         out = run(["ps", "-eo", "pid=,rss=,comm=", "--sort=-rss"], timeout=3)
+        rows = []
         for line in out.splitlines()[:20]:
             parts = line.split()
             if len(parts) >= 3 and int(parts[0]) != os.getpid():
-                rss_mb = int(parts[1]) / 1024
-                self.top_label.set_text(
-                    f"Terberat: {parts[2]} · {rss_mb:.0f} MB")
-                return
+                rows.append((parts[2], int(parts[1]) / 1024))
+                if len(rows) == 3:
+                    break
+        for i, lab in enumerate(self.top_labels):
+            if i < len(rows):
+                lab.set_text(f"{rows[i][0]} · {rows[i][1]:.0f} MB")
+            else:
+                lab.set_text("—")
 
     def _refresh_mem_label(self):
         state_file = HOME / ".local/state/mem-mode"
@@ -770,20 +934,16 @@ class Deck(Gtk.Application):
     def _refresh_calendar(self):
         now = datetime.date.today()
         weeks = calendar_mod.monthcalendar(now.year, now.month)
-        lines = ["Sn Sl Rb Km Jm Sb Mg"]
-        for week in weeks:
-            cells = []
-            for day in week:
-                if day == 0:
-                    cells.append("  ")
-                elif day == now.day:
-                    cells.append(f"<b>{day:2d}</b>")
-                else:
-                    cells.append(f"{day:2d}")
-            lines.append(" ".join(cells))
-        header = f"{MONTH_ID[now.month - 1]} {now.year}"
-        self.calendar_label.set_markup(
-            f"<b>{header}</b>\n" + "\n".join(lines))
+        self.cal_title.set_text(
+            f"{MONTH_ID[now.month - 1]} {now.year}")
+        for row_i in range(6):
+            week = weeks[row_i] if row_i < len(weeks) else [0] * 7
+            for col, day in enumerate(week):
+                lab = self.cal_cells[row_i][col]
+                lab.set_text(str(day) if day else "")
+                lab.remove_css_class("cal-today")
+                if day == now.day:
+                    lab.add_css_class("cal-today")
 
 
 def main():

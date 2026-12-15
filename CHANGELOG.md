@@ -5,6 +5,29 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.9.0] — 2026-12-15
+
+### Berubah
+
+- DECK dipoles berdasarkan screenshot pengguna: chip cuaca dan
+  notifikasi di header kini kotak sejajar-tengah dengan ikon besar
+  (cuaca 26px + suhu bold; lonceng + jumlah), tidak lagi tertarik
+  tinggi mengikuti jam.
+- Kalender DECK menjadi grid sel sungguhan: judul bulan di tengah,
+  header hari kerja, akhir pekan berwarna tertiary, dan hari ini
+  dengan pill primary.
+- Zona yang sebelumnya kosong kini terisi: VITALS mendapat legenda
+  sparkline dan daftar 3 proses terberat; LINK mendapat sisa waktu
+  baterai (upower) dan tombolnya rata bawah; UPDATE menampilkan
+  3 nama paket pertama dan tombol "Jalankan update"; NOTIFIKASI
+  mendapat glyph besar, badge status DND, serta tombol Panel,
+  Toggle DND, dan Bersihkan (swaync-client). Media tetap menjadi
+  zona referensi kepadatan isinya.
+- Tinggi panel disesuaikan (700px, posisi floating y=190) dan
+  konten dirapatkan agar rail aksi selalu terlihat penuh di layar.
+
+---
+
 ## [2.8.2] — 2026-12-15
 
 ### Diperbaiki
