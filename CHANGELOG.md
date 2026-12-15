@@ -5,6 +5,17 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.8.2] — 2026-12-15
+
+### Diperbaiki
+
+- Spacing isi tray drawer terlalu rapat: padding tiap item drawer
+  10 → 18px (termasuk tombol expand), padding kanan grup 20 → 28px
+  agar ikon tray tidak mepet tepi bar, dan spacing antar-ikon tray
+  12 → 16px.
+
+---
+
 ## [2.8.1] — 2026-12-15
 
 ### Diperbaiki

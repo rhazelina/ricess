@@ -131,7 +131,7 @@
     },
     "tray": {
         "icon-size": 24,
-        "spacing": 12,
+        "spacing": 16,
         "show-passive-items": true
     },
     "group/tray-drawer": {

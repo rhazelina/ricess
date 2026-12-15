@@ -207,10 +207,11 @@ window#waybar {
     border: none;
     border-radius: 12px;
     margin: 2px 2px;
-    padding: 8px 20px 8px 12px;
+    padding: 8px 28px 8px 16px;
     color: @on_surface_variant;
 }
 
+#group-tray-drawer #custom-expand,
 #group-tray-drawer #tray,
 #group-tray-drawer #bluetooth,
 #group-tray-drawer #custom-nightlight,
@@ -218,7 +219,7 @@ window#waybar {
     background: transparent;
     border: none;
     margin: 0;
-    padding: 0 10px;
+    padding: 0 18px;
 }
 
 #custom-idle.idle-paused { color: @primary; }
