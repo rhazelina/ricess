@@ -222,7 +222,6 @@ Semua keybind ada di `home/.config/niri/cfg/keybinds.kdl`. Script rice dipanggil
 dengan `spawn-sh` supaya `$HOME` diekspansi:
 
 ```kdl
-Mod+Shift+C { spawn-sh "exec \"$HOME/.local/bin/control-center\""; }
 ```
 
 Jangan memakai path absolut user di config niri.
@@ -233,7 +232,6 @@ Keybind yang perlu diingat:
 |---|---|
 | `Mod+Ctrl+Return` | fuzzel |
 | `Mod+Return` | Alacritty |
-| `Mod+Shift+C` | control center |
 | `Mod+Shift+W` | wallpaper picker |
 | `Mod+Ctrl+W` | wallpaper berikutnya |
 | `Mod+Shift+M` | mem-mode hemat |

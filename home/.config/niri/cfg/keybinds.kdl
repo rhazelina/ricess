@@ -20,7 +20,6 @@ binds {
     Mod+ALT+L                           hotkey-overlay-title="Lock: swaylock" { spawn "swaylock"; }
     Mod+Shift+Q                         hotkey-overlay-title="Session menu: wlogout" { spawn "wlogout"; }
     Mod+V                               hotkey-overlay-title="Clipboard history: cliphist + fuzzel" { spawn-sh "exec \"$HOME/.local/bin/cliphist-fuzzel\""; }
-    Mod+Shift+C                         hotkey-overlay-title="Control center: fuzzel" { spawn-sh "exec \"$HOME/.local/bin/control-center\""; }
 
     // ─── Wallpaper & memory ───
     Mod+Shift+W                         hotkey-overlay-title="Wallpaper: pilih" { spawn-sh "exec \"$HOME/.local/bin/wallpaper-picker\""; }

@@ -82,9 +82,9 @@ Catatan:
   kini sudah dicabut total dari repo dan mesin pengembangan.
 - `unionfs-fuse` hanya dibutuhkan kalau memakai overlay filesystem manual.
 
-`packages/explicit.txt` **bukan** daftar opsional. Itu snapshot `pacman -Qe`
-dari mesin pengembang, termasuk kernel, driver, dan paket pribadi. Jangan
-pernah memasangnya otomatis. Installer tidak membacanya.
+Snapshot `pacman -Qe` mesin lama pernah ikut di repo sebagai referensi,
+tetapi sudah dihapus: isinya daftar paket pribadi mesin pengembang dan
+tidak ada hubungannya dengan yang dipasang installer.
 
 ---
 

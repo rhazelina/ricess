@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # rice-menu — menu perintah keyboard-first (fuzzel) untuk niri.
-# Pengganti dashboard: semua aksi on-demand, nol biaya idle.
+# Command palette keyboard-first: semua aksi on-demand, nol biaya idle.
+# Dashboard visualnya DECK (Mod+D); menu ini untuk aksi cepat teks.
 set -uo pipefail
 
 pick() {

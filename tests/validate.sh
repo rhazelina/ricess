@@ -145,18 +145,29 @@ else
 fi
 rm -f /tmp/rice-tools.txt
 
-if grep -q 'packages/explicit.txt' install.sh; then
-    bad "install.sh membaca explicit.txt"
+if [ -e packages/explicit.txt ]; then
+    bad "explicit.txt masih ada di repo"
 else
-    ok "install.sh tidak memakai explicit.txt"
+    ok "explicit.txt sudah dihapus dari repo"
 fi
+
+# Gerbang anti-regresi nama lama di kode/config aktif. Docs boleh
+# menyebut nama legacy secara historis (section Pilih versi), dan
+# CHANGELOG adalah catatan sejarah — keduanya dikecualikan.
+if grep -RIn -iE "noctalia|mako" home system packages install.sh bootstrap.sh uninstall.sh >/tmp/rice-legacy-names.txt 2>&1; then
+    bad "masih ada nama lama di kode/config aktif:"
+    sed 's/^/      /' /tmp/rice-legacy-names.txt
+else
+    ok "tidak ada nama lama (noctalia/mako) di kode/config aktif"
+fi
+rm -f /tmp/rice-legacy-names.txt
 
 # ---------------------------------------------------------------------------
 head "6. Executable bit"
 for script in \
     install.sh uninstall.sh bootstrap.sh packages/install-packages.sh \
     system/setup-system.sh home/.local/bin/cliphist-fuzzel \
-    home/.local/bin/control-center home/.local/bin/mem-mode \
+    home/.local/bin/mem-mode \
     home/.local/bin/palette-generate home/.local/bin/waybar-weather home/.local/bin/waybar-updates \
     home/.local/bin/altus-launcher \
     home/.local/bin/dashboard \

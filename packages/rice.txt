@@ -1,6 +1,5 @@
 # Paket inti rice niri + Waybar (Arch / CachyOS).
 # Semua dari repo resmi. Aplikasi opsional ada di apps.txt, AUR di aur.txt.
-# explicit.txt hanya referensi — jangan dipasang otomatis.
 
 # compositor + shell
 niri
@@ -67,5 +66,5 @@ wireplumber
 # shell
 fish
 
-# utilitas kecil yang dipakai keybind/control-center
+# utilitas kecil yang dipakai keybind
 brightnessctl

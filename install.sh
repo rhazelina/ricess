@@ -8,7 +8,7 @@
 #  Urutan:
 #     1. cek prasyarat (Arch-based, bukan root, pacman, sudo)
 #     2. paket inti (packages/rice.txt), aplikasi opsional (apps.txt),
-#        dan AUR opsional (aur.txt) — explicit.txt tidak pernah dipasang
+#        dan AUR opsional (aur.txt)
 #     3. salin dotfiles ke $HOME (backup otomatis)
 #     4. wallpaper default + palette + lock screen
 #     5. pengaturan sistem via sudo (SDDM, grup, service, fish)

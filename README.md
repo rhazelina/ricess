@@ -44,8 +44,7 @@ rice berjalan di atas niri + Waybar + DECK (lihat Catatan di akhir).
   wallpaper tersedia dan di-enable installer — bisa di-restart dan dicek
   sendiri-sendiri. Waybar dan swaync dijalankan langsung dari autostart
   niri.
-- **Installer idempoten.** Paket dipisah core/apps/AUR. `explicit.txt` hanya
-  referensi mesin lama dan tidak pernah dipasang otomatis.
+- **Installer idempoten.** Paket dipisah core/apps/AUR.
 - **Dokumentasi dan tes.** Ada `tests/validate.sh`, fixture monitor, dan CI
   Arch Linux.
 
@@ -77,6 +76,8 @@ Tampilan legacy (dari tree tag `v1.1.0`; file-file ini tidak ada lagi di
   [zip](https://github.com/rhazelina/nockirice/archive/refs/tags/v1.1.0.zip)
 - Unduh terkini:
   [tarball main](https://github.com/rhazelina/nockirice/archive/refs/heads/main.tar.gz)
+- Semua rilis resmi: [GitHub Releases](https://github.com/rhazelina/nockirice/releases)
+  (dibuat manual per tag interface; arsip tag di atas selalu tersedia).
 - Legacy dipasang lewat `git checkout v1.1.0` lalu `./install.sh` — lihat
   [docs/INSTALL.md](docs/INSTALL.md).
 - Peringatan: legacy tidak menerima perbaikan dan teruji pada versi
@@ -227,7 +228,6 @@ statis Gruvbox (`themes/gruvbox.toml`) yang tidak dirender matugen.
 │   ├── rice.txt                  # paket inti
 │   ├── apps.txt                  # aplikasi GUI opsional
 │   ├── aur.txt                   # aplikasi AUR opsional
-│   ├── explicit.txt              # snapshot mesin lama — referensi saja
 │   └── install-packages.sh
 ├── system/
 │   └── setup-system.sh           # grup, SDDM, service, fish (sudo)
@@ -278,7 +278,6 @@ Waybar (bar), swaync (notifikasi), dan service lain yang dijalankan niri saat st
 |---|---|
 | `Mod+Ctrl+Return` | launcher (fuzzel) |
 | `Mod+Return` | terminal (Alacritty) |
-| `Mod+Shift+C` | control center |
 | `Mod+Shift+W` | pilih wallpaper |
 | `Mod+Ctrl+W` | wallpaper berikutnya |
 | `Mod+Shift+M` | mode hemat memori |
@@ -306,8 +305,6 @@ Daftar lengkap ada di `home/.config/niri/cfg/keybinds.kdl`.
 
 ## Catatan
 
-- `packages/explicit.txt` adalah snapshot `pacman -Qe` dari mesin lama. Isinya
-  termasuk kernel, driver, dan aplikasi pribadi. **Jangan pasang otomatis.**
 - Tool lama seperti `ns`, `nocatoo`, `noctoprevi`, `archpurge`, `fixwall`,
   `rice-palette`, dan `rice-display-setup` tidak termasuk rice ini
   (palet kini dari `palette-generate`/matugen). Kalau masih dipakai, pasang

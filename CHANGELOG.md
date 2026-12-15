@@ -5,6 +5,28 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.14.0] — 2026-12-15
+
+### Berubah
+
+- Perapihan repo: `packages/explicit.txt` (snapshot paket pribadi
+  mesin pengembang) dihapus beserta mode `--reference` di
+  `install-packages.sh` dan semua referensinya; template matugen
+  Alacritty yang sudah mati dihapus (terminal memang statis
+  Gruvbox); `control-center` dipensiunkan (script, keybind
+  `Mod+Shift+C`, dan referensi docs) karena DECK + `rice-menu`
+  sudah menanggung peranannya — header `rice-menu` kini menyebut
+  dirinya command palette, bukan pengganti dashboard.
+- Gerbang anti-regresi baru di validator: tidak boleh ada nama
+  lama (`noctalia`/`mako`) di kode/config aktif, dan
+  `explicit.txt` tidak boleh kembali ke repo. Docs prosa masih
+  boleh menyebut nama legacy secara historis di section Pilih
+  versi dan arsip.
+- README section Pilih versi kini juga menautkan GitHub Releases
+  (dibuat manual oleh maintainer per tag interface).
+
+---
+
 ## [2.13.2] — 2026-12-15
 
 ### Ditambahkan
