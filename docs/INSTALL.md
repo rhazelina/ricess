@@ -93,6 +93,31 @@ file token di folder yang sama tetap dipakai `sddm-theme-sync`.
 
 ---
 
+### Memasang versi legacy (tag `v1.1.0`)
+
+Interface Noctalia dibekukan di tag `v1.1.0` sebagai arsip yang bisa
+dilihat dan diunduh sebelum memilih versi. Untuk memasangnya:
+
+```bash
+git clone https://github.com/rhazelina/nockirice.git
+cd nockirice
+git checkout v1.1.0
+./install.sh
+```
+
+Peringatan:
+
+- Versi ini **tidak dirawat**: tidak ada perbaikan bug atau penyesuaian
+  versi baru; teruji pada ekosistem saat tag itu dibuat (lihat README di
+  tag tersebut).
+- Pasang satu versi utuh. Jangan mencampur file config antarversi —
+  path state kedua era berbeda (legacy memakai direktori lamanya,
+  terkini memakai direktori `rice`).
+- Untuk kembali ke versi terkini: `git checkout main` lalu jalankan
+  `./install.sh` lagi.
+
+---
+
 ## 4. Pemasangan manual per bagian
 
 Kalau tidak ingin memakai `install.sh`:

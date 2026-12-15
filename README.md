@@ -51,6 +51,40 @@ rice berjalan di atas niri + Waybar + DECK (lihat Catatan di akhir).
 
 ---
 
+## Pilih versi: Waybar (terkini) atau Noctalia (legacy)
+
+Repo ini punya dua era interface. Versi terkini adalah satu-satunya yang
+dirawat aktif; versi Noctalia dibekukan sebagai arsip yang bisa dilihat
+dan diunduh siapa pun **sebelum** memutuskan memasang:
+
+| Interface | Acuan | Status |
+|---|---|---|
+| Terkini — niri + Waybar + DECK | `main` | dirawat aktif |
+| Legacy — niri + Noctalia | tag **`v1.1.0`** | arsip, tidak dirawat |
+
+Tampilan legacy (dari tree tag `v1.1.0`; file-file ini tidak ada lagi di
+`main`):
+
+<p align="center">
+  <img src="https://github.com/rhazelina/nockirice/blob/v1.1.0/docs/screenshots/widgets.webp" alt="Desktop widgets Noctalia (legacy v1.1.0)" width="430">
+  <img src="https://github.com/rhazelina/nockirice/blob/v1.1.0/docs/screenshots/desktop.webp" alt="Desktop Noctalia (legacy v1.1.0)" width="430">
+</p>
+
+- Jelajahi tree legacy:
+  [github.com/rhazelina/nockirice/tree/v1.1.0](https://github.com/rhazelina/nockirice/tree/v1.1.0)
+- Unduh legacy:
+  [tar.gz](https://github.com/rhazelina/nockirice/archive/refs/tags/v1.1.0.tar.gz) ·
+  [zip](https://github.com/rhazelina/nockirice/archive/refs/tags/v1.1.0.zip)
+- Unduh terkini:
+  [tarball main](https://github.com/rhazelina/nockirice/archive/refs/heads/main.tar.gz)
+- Legacy dipasang lewat `git checkout v1.1.0` lalu `./install.sh` — lihat
+  [docs/INSTALL.md](docs/INSTALL.md).
+- Peringatan: legacy tidak menerima perbaikan dan teruji pada versi
+  ekosistem saat itu. Jangan mencampur config antarversi — pasang satu
+  versi utuh (path state kedua era berbeda).
+
+---
+
 ## Tampilan
 
 Terminal dengan fastfetch retro pixel — logo blok bulan sabit + CACHYOS,

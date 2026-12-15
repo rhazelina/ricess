@@ -5,6 +5,20 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.13.2] — 2026-12-15
+
+### Ditambahkan
+
+- README mendapat section “Pilih versi”: interface terkini
+  (Waybar + DECK di `main`) berdampingan dengan interface legacy
+  Noctalia yang dibekukan di tag `v1.1.0` — lengkap dengan screenshot
+  dari tree tag tersebut, tautan jelajah, tarball/zip, dan peringatan
+  untuk tidak mencampur config antarversi. INSTALL.md mendapat
+  sub-bab pemasangan versi legacy. Repo tetap satu `main` yang clean;
+  legacy tidak perlu dirawat sebagai branch/folder duplikat.
+
+---
+
 ## [2.13.1] — 2026-12-15
 
 ### Diperbaiki
