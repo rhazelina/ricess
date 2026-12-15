@@ -68,11 +68,9 @@ Launcher fuzzel:
 </p>
 
 Dashboard DECK yang dipanggil dengan `Mod+D` — media, vitals, koneksi,
-kalender, update, dan notifikasi dalam satu panel sesaat:
-
-<p align="center">
-  <img src="docs/screenshots/deck.webp" alt="DECK dashboard sesaat" width="880">
-</p>
+kalender, update, dan notifikasi dalam satu panel sesaat. Sengaja tanpa
+screenshot: panelnya melayang di atas jendela lain, jadi tangkapan layar
+bisa ikut mempublikasikan isi jendela di belakangnya.
 
 Layar login SDDM kustom — jam DotGothic, kanji 現在時刻, tanggal Jepang +
 Indonesia, dengan skala font responsif:

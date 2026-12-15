@@ -5,6 +5,20 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.12.1] — 2026-12-15
+
+### Diperbaiki
+
+- Screenshot DECK di README dihapus dari repo publik **termasuk
+  seluruh history Git** (file `docs/screenshots/deck.webp` di-purge
+  dari semua commit dan tag): tangkapan itu memperlihatkan jendela
+  WhatsApp pribadi di belakang panel DECK. README kini menjelaskan
+  DECK tanpa gambar; pelajaran untuk screenshot berikutnya: tangkap
+  hanya panelnya atau di atas wallpaper kosong.
+- `launcher.webp` diperbarui ke tangkapan terkini (bar 48px).
+
+---
+
 ## [2.12.0] — 2026-12-15
 
 ### Diperbaiki
