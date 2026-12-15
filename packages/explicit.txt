@@ -134,7 +134,6 @@ lsb-release
 lsscsi
 lvm2
 lxqt-archiver
-mako
 man-db
 man-pages
 mariadb
@@ -157,7 +156,6 @@ nfs-utils
 nikto
 nilfs-utils
 niri
-noctalia
 nodejs
 noto-fonts
 noto-fonts-cjk

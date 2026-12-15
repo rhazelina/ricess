@@ -96,11 +96,11 @@ menggantikan fungsi yang sekarang sudah ada di skrip rice.
 
 | Tool lama | Dulu apa | Status | Pengganti di rice |
 |---|---|---|---|
-| `ns` | wrapper ke `~/.local/share/noctalia-suite/ns` | dihapus | tidak ada pengganti; Noctalia tidak lagi dipakai rice ini |
+| `ns` | wrapper ke `~/.local/share/rice-suite/ns` | dihapus | tidak ada pengganti; Rice tidak lagi dipakai rice ini |
 | `nocatoo` | wrapper ke `~/.local/share/nocatoo/nocatoo` | dihapus | tidak ada; tool terpisah |
 | `noctoprevi` | CLI pribadi (`start`, `stop`, `toggle`, `next`, `prev`, `status`, `doctor`) | dihapus | `wallpaper-rotate`, `wallpaper-picker` |
 | `archpurge` | tool pembersih paket/cache Arch | dihapus | `pacman -Sc`, `pacman -Rns` manual |
-| `fixwall` | "Noctalia QuickShell Fixer" | dihapus | `rice-doctor` (palet kini dari matugen) |
+| `fixwall` | "Rice QuickShell Fixer" | dihapus | `rice-doctor` (palet kini dari matugen) |
 
 Kalau masih membutuhkan salah satunya, rawat di repo terpisah dan letakkan
 wrapper di `~/.local/bin`. Jangan menambahkan path absolut atau asumsi mesin
@@ -160,19 +160,18 @@ tunnel daripada VNC terbuka.
 
 ---
 
-## 5. Plugin Noctalia (arsip)
+## 5. Shell desktop lama (arsip)
 
-Shell Noctalia tidak lagi dipakai rice ini sejak migrasi ke Waybar +
-matugen; paket `noctalia` sudah dicabut dari mesin pengembangan dan
-tidak ada lagi plugin yang perlu dirawat dari repo ini. Bagian ini
-disimpan sebagai catatan arsip saja.
+Rice ini dulu memakai shell desktop berbasis Quickshell; paketnya sudah
+dicabut dari mesin pengembangan dan tidak ada lagi plugin yang perlu
+dirawat dari repo ini. Bagian ini disimpan sebagai catatan arsip saja.
 
-Kalau dulu pernah memasang plugin Noctalia, cabut bersih dengan
-menghapus `~/.local/share/noctalia/plugins/` dan konfigurasi shell di
-`~/.config/noctalia/config.toml` bila ada. Jangan hapus
-`~/.local/state/noctalia/` sembarangan: direktori state itu tetap
-dipakai `palette-generate` untuk menyimpan token palet (nama historis).
-Rollback ke era Noctalia tetap tersedia lewat tag GitHub `v1.1.0`.
+Kalau dulu pernah memasang plugin shell lama, cabut bersih dengan
+menghapus folder plugin lama di `~/.local/share/` dan konfigurasi shell
+di `~/.config/` bila ada. Jangan hapus `~/.local/state/rice/`:
+direktori state itu menyimpan token palet yang dipakai
+`palette-generate` dan `sddm-theme-sync`. Rollback ke era tersebut
+tetap tersedia lewat tag GitHub `v1.1.0`.
 
 ## 6. Integrasi pribadi
 
@@ -199,7 +198,7 @@ Yang sudah disertakan:
 
 - font **DotGothic16** (OFL) untuk tema SDDM;
 - tema SDDM QML;
-- enam plugin Noctalia.
+- enam plugin Rice.
 
 Yang tidak disertakan:
 
@@ -221,7 +220,7 @@ harus tetap berasal dari palet.
 | aplikasi GUI | `./packages/install-packages.sh --apps` |
 | paket AUR | `./packages/install-packages.sh --aur` |
 | lihat isi daftar | `cat packages/apps.txt packages/aur.txt` |
-| update plugin manual | ganti folder + `noctalia plugins lint` |
+| update plugin manual | ganti folder + `rice plugins lint` |
 | remote access | pasang `wayvnc`, bind `127.0.0.1`, pakai SSH tunnel |
 | cek kesehatan | `rice-doctor` |
 | cek repo | `./tests/validate.sh` |

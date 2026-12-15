@@ -115,13 +115,13 @@ if [ "$DO_HOME" = 1 ]; then
             "$HOME/Pictures/Wallpaper" \
             "$HOME/Documents/Todo"
 
-        # Noctalia v4 menyimpan settings di JSON. v5 memakai TOML; file JSON
+        # Rice v4 menyimpan settings di JSON. v5 memakai TOML; file JSON
         # lama bisa menimpa config baru, jadi dipindahkan ke backup.
         for legacy in settings.json plugins.json colors.json; do
-            if [ -f "$HOME/.config/noctalia/$legacy" ]; then
-                backup "$HOME/.config/noctalia/$legacy"
-                rm -f "$HOME/.config/noctalia/$legacy"
-                warn "file Noctalia lama dipindahkan: $legacy"
+            if [ -f "$HOME/.config/rice/$legacy" ]; then
+                backup "$HOME/.config/rice/$legacy"
+                rm -f "$HOME/.config/rice/$legacy"
+                warn "file Rice lama dipindahkan: $legacy"
             fi
         done
     fi

@@ -1,7 +1,7 @@
 [Unit]
 Description=Rice first-run and per-session display setup
-After=graphical-session.target noctalia.service swaybg.service
-Wants=noctalia.service swaybg.service
+After=graphical-session.target rice.service swaybg.service
+Wants=rice.service swaybg.service
 PartOf=graphical-session.target
 StartLimitIntervalSec=30
 StartLimitBurst=3

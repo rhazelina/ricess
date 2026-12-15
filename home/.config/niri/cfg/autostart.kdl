@@ -1,7 +1,7 @@
 // ────────────── Startup Applications ──────────────
 // https://github.com/YaLTeR/niri/wiki/Configuration:-Miscellaneous#spawn-sh-at-startup
 //
-// Mako, swaybg, dan rice-first-run dijalankan sebagai systemd user
+// swaybg dan rice-first-run dijalankan sebagai systemd user
 // service supaya bisa di-enable, di-restart, dan dicek lewat `systemctl --user`.
 // Waybar di-spawn langsung dari niri (ringan, tidak perlu service terpisah).
 // Baris di bawah mengimpor environment Wayland ke systemd lalu menyalakan

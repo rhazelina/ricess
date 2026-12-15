@@ -1,4 +1,4 @@
-# Konfigurasi fish untuk rice niri + Noctalia.
+# Konfigurasi fish untuk rice niri + Waybar.
 # CachyOS punya config tambahan; di Arch vanilla file itu tidak ada.
 
 if test -f /usr/share/cachyos-fish-config/cachyos-config.fish

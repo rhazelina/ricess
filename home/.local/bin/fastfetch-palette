@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # fastfetch-palette — cetak swatch warna tema terminal aktif untuk modul Command fastfetch.
 # Tema terminal sekarang statis Gruvbox (themes/gruvbox.toml di Alacritty),
-# jadi swatch mengikuti palet normal Gruvbox, bukan lagi token Noctalia/matugen.
+# jadi swatch mengikuti palet normal Gruvbox, bukan lagi token Rice/matugen.
 set -euo pipefail
 
 swatch() {

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# sddm-theme-sync — sinkronkan wallpaper & warna tema SDDM Noctalia.
+# sddm-theme-sync — sinkronkan wallpaper & warna tema SDDM Rice.
 #
 # File yang ditulis:
-#   /var/lib/noctalia-greeter/themes/noctalia/wallpaper.jpg
-#   /var/lib/noctalia-greeter/themes/noctalia/theme.conf
+#   /var/lib/rice-greeter/themes/rice/wallpaper.jpg
+#   /var/lib/rice-greeter/themes/rice/theme.conf
 #
-# Keduanya dimiliki root:noctalia-greeter dan mode 0664, jadi user yang
-# masuk grup noctalia-greeter bisa memperbaruinya tanpa sudo. Kode tema
+# Keduanya dimiliki root:rice-greeter dan mode 0664, jadi user yang
+# masuk grup rice-greeter bisa memperbaruinya tanpa sudo. Kode tema
 # (Main.qml, metadata.desktop, font) tetap root-owned dan hanya diperbarui
 # lewat ./system/setup-system.sh.
 #
@@ -15,9 +15,9 @@
 set -euo pipefail
 export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
 
-THEME_SRC="${XDG_DATA_HOME:-$HOME/.local/share}/noctalia-greeter/theme"
-THEME_DST="/var/lib/noctalia-greeter/themes/noctalia"
-TOKENS="${XDG_STATE_HOME:-$HOME/.local/state}/noctalia/theme-tokens.json"
+THEME_SRC="${XDG_DATA_HOME:-$HOME/.local/share}/rice-greeter/theme"
+THEME_DST="/var/lib/rice-greeter/themes/rice"
+TOKENS="${XDG_STATE_HOME:-$HOME/.local/state}/rice/theme-tokens.json"
 WALLPAPER="${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper.current"
 
 DEPLOY_BG="$THEME_DST/wallpaper.jpg"
@@ -30,7 +30,7 @@ fi
 
 if [ ! -w "$DEPLOY_BG" ] || [ ! -w "$DEPLOY_CONF" ]; then
     echo "sddm-theme-sync: tidak punya izin tulis ke tema SDDM." >&2
-    echo "  Pastikan user ada di grup noctalia-greeter, lalu login ulang." >&2
+    echo "  Pastikan user ada di grup rice-greeter, lalu login ulang." >&2
     echo "  Atau jalankan ./system/setup-system.sh." >&2
     exit 1
 fi
@@ -47,8 +47,8 @@ fi
 if [ -z "$wallpaper" ] || [ ! -f "$wallpaper" ]; then
     if [ -f "$THEME_SRC/wallpaper.jpg" ]; then
         wallpaper="$THEME_SRC/wallpaper.jpg"
-    elif [ -f /usr/share/noctalia/assets/noctalia-wallpaper.png ]; then
-        wallpaper="/usr/share/noctalia/assets/noctalia-wallpaper.png"
+    elif [ -f /usr/share/rice/assets/rice-wallpaper.png ]; then
+        wallpaper="/usr/share/rice/assets/rice-wallpaper.png"
     fi
 fi
 

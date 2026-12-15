@@ -4,38 +4,34 @@ caching = true
 
 [templates.gtk3]
 input_path = "./templates/gtk3.css.tpl"
-output_path = "~/.config/gtk-3.0/noctalia.css"
+output_path = "~/.config/gtk-3.0/rice.css"
 
 [templates.gtk4]
 input_path = "./templates/gtk4.css.tpl"
-output_path = "~/.config/gtk-4.0/noctalia.css"
+output_path = "~/.config/gtk-4.0/rice.css"
 
 [templates.qt5]
 input_path = "./templates/qt.conf.tpl"
-output_path = "~/.config/qt5ct/colors/noctalia.conf"
+output_path = "~/.config/qt5ct/colors/rice.conf"
 
 [templates.qt6]
 input_path = "./templates/qt.conf.tpl"
-output_path = "~/.config/qt6ct/colors/noctalia.conf"
+output_path = "~/.config/qt6ct/colors/rice.conf"
 
 # [templates.alacritty] dinonaktifkan: terminal sekarang memakai tema statis
 # themes/gruvbox.toml. Aktifkan lagi blok di bawah untuk kembali ke tema dinamis.
 # [templates.alacritty]
 # input_path = "./templates/alacritty.toml.tpl"
-# output_path = "~/.config/alacritty/themes/noctalia.toml"
+# output_path = "~/.config/alacritty/themes/rice.toml"
 
 [templates.niri]
 input_path = "./templates/niri.kdl.tpl"
-output_path = "~/.config/niri/noctalia.kdl"
+output_path = "~/.config/niri/rice.kdl"
 
 [templates.fuzzel]
 input_path = "./templates/fuzzel-colors.ini.tpl"
 output_path = "~/.config/fuzzel/colors.ini"
 
-[templates.mako]
-input_path = "./templates/mako-colors.tpl"
-output_path = "~/.config/mako/colors"
-# mako nonaktif (swaync aktif); post_hook dimatikan agar palette-generate bersih
 
 [templates.swaylock]
 input_path = "./templates/swaylock-config.tpl"
@@ -43,11 +39,11 @@ output_path = "~/.config/swaylock/config"
 
 [templates.vesktop]
 input_path = "./templates/vesktop.css.tpl"
-output_path = "~/.config/vesktop/themes/noctalia.theme.css"
+output_path = "~/.config/vesktop/themes/rice.theme.css"
 
 [templates.btop]
 input_path = "./templates/btop.theme.tpl"
-output_path = "~/.config/btop/themes/noctalia.theme"
+output_path = "~/.config/btop/themes/rice.theme"
 
 [templates.waybar]
 input_path = "./templates/waybar-colors.css.tpl"
@@ -59,7 +55,7 @@ output_path = "~/.config/deck/colors.css"
 
 [templates.tokens]
 input_path = "./templates/tokens.txt.tpl"
-output_path = "~/.local/state/noctalia/tokens-dark.txt"
+output_path = "~/.local/state/rice/tokens-dark.txt"
 
 [templates.swaync]
 input_path = "./templates/swaync.css.tpl"

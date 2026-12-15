@@ -1,8 +1,8 @@
 /**
- * @name Noctalia (wallpaper palette)
- * @description Warna Vesktop mengikuti palette wallpaper aktif dari Noctalia.
- *              Digenerate oleh noctalia — jangan diedit manual.
- *              Sumber: ~/.config/noctalia/templates/vesktop.css
+ * @name Rice (wallpaper palette)
+ * @description Warna Vesktop mengikuti palette wallpaper aktif dari Rice.
+ *              Digenerate oleh rice — jangan diedit manual.
+ *              Sumber: ~/.config/rice/templates/vesktop.css
  */
 
 /* system24 reads these custom properties, so overriding them here is enough. */

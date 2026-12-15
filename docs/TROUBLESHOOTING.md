@@ -80,7 +80,7 @@ test -f "$(head -1 ~/.local/state/wallpaper.current)" && echo ok
 systemctl --user status swaybg.service
 
 # 4. palet
-ls -l ~/.config/noctalia/palettes/Wallpaper.json
+ls -l ~/.config/rice/palettes/Wallpaper.json
 
 # 5. render template
 `palette-generate`
@@ -188,7 +188,7 @@ sudo pacman -S noto-fonts-cjk
 ```
 
 Font greeter dimuat ulang pada sesi login berikutnya. Tidak ada service
-Noctalia yang perlu di-restart — shell Noctalia tidak lagi dipakai rice ini.
+Rice yang perlu di-restart — shell Rice tidak lagi dipakai rice ini.
 
 ---
 
@@ -265,7 +265,7 @@ Uji tema tanpa logout:
 
 ```bash
 timeout 8 sddm-greeter --test-mode \
-  --theme /var/lib/noctalia-greeter/themes/noctalia
+  --theme /var/lib/rice-greeter/themes/rice
 ```
 
 ---

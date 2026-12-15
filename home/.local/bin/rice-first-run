@@ -51,9 +51,9 @@ if ! current_wallpaper >/dev/null; then
     if [ -z "$first" ]; then
         first="$wallpaper_dir/default.png"
         if [ ! -f "$first" ]; then
-            if [ -f /usr/share/noctalia/assets/noctalia-wallpaper.png ]; then
-                cp -f /usr/share/noctalia/assets/noctalia-wallpaper.png "$first"
-                log "wallpaper default dari Noctalia: $first"
+            if [ -f /usr/share/rice/assets/rice-wallpaper.png ]; then
+                cp -f /usr/share/rice/assets/rice-wallpaper.png "$first"
+                log "wallpaper default dari Rice: $first"
             elif command -v magick >/dev/null 2>&1; then
                 magick -size 1920x1080 gradient:'#171211-#feb5a1' "$first"
                 log "wallpaper default dibuat: $first"
@@ -92,7 +92,7 @@ pkill -SIGUSR2 -x waybar >/dev/null 2>&1 || true
 # 3. Tema SDDM
 # ---------------------------------------------------------------------------
 if command -v sddm-theme-sync >/dev/null 2>&1; then
-    sddm-theme-sync || warn "sddm-theme-sync gagal (grup noctalia-greeter belum aktif?)"
+    sddm-theme-sync || warn "sddm-theme-sync gagal (grup rice-greeter belum aktif?)"
 else
     warn "sddm-theme-sync tidak ditemukan di PATH"
 fi

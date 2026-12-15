@@ -1,5 +1,5 @@
 [Unit]
-Description=Rotate wallpaper and regenerate the Noctalia palette
+Description=Rotate wallpaper and regenerate the Rice palette
 After=swaybg.service
 
 [Service]

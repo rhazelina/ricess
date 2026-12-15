@@ -1,8 +1,8 @@
-# Swaylock — digenerate oleh Noctalia dari palette wallpaper aktif.
-# Jangan diedit manual: ubah di ~/.config/noctalia/templates/swaylock-config
-# lalu jalankan `noctalia msg templates-apply`.
+# Swaylock — digenerate oleh Rice dari palette wallpaper aktif.
+# Jangan diedit manual: ubah di ~/.config/rice/templates/swaylock-config
+# lalu jalankan `rice msg templates-apply`.
 
-# image= ditambahkan otomatis oleh noctalia-palette.
+# image= ditambahkan otomatis oleh rice-palette.
 scaling=fill
 color=#171211
 

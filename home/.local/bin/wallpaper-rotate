@@ -7,7 +7,7 @@ state_dir="${XDG_STATE_HOME:-$HOME/.local/state}"
 state_file="$state_dir/wallpaper.current"
 data_dir="${XDG_DATA_HOME:-$HOME/.local/share}/wallpapers"
 lock_file="$data_dir/lock-current.jpg"
-palette_file="${XDG_CONFIG_HOME:-$HOME/.config}/noctalia/palettes/Wallpaper.json"
+palette_file="${XDG_CONFIG_HOME:-$HOME/.config}/rice/palettes/Wallpaper.json"
 mkdir -p "$state_dir" "$data_dir"
 
 notify() {
@@ -207,8 +207,8 @@ Pakai: wallpaper-rotate [--current|--next|next|--prev|prev|--random|random|--set
   --lock-only PATH regenerasi lock-current.jpg tanpa mengganti wallpaper
   --dry-run        cetak wallpaper berikutnya tanpa mengganti
 
-Warna: setelah ganti wallpaper, palette Noctalia diturunkan dari gambar itu
-(lihat ~/.local/bin/noctalia-palette) dan semua template app dirender ulang.
+Warna: setelah ganti wallpaper, palette Rice diturunkan dari gambar itu
+(lihat ~/.local/bin/rice-palette) dan semua template app dirender ulang.
 EOF
         ;;
     *)

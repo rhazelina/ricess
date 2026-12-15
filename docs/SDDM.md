@@ -1,6 +1,6 @@
 # Tema SDDM
 
-Rice ini memakai tema SDDM kustom bernama **noctalia**. Tema mengikuti palet
+Rice ini memakai tema SDDM kustom bernama **rice**. Tema mengikuti palet
 wallpaper aktif, tetapi kode QML-nya sengaja dipisahkan dari data yang boleh
 ditulis user. Dokumen ini menjelaskan model keamanannya, cara kerja sinkron,
 dan cara merawatnya.
@@ -23,12 +23,12 @@ user lain. Karena itu:
 - **Kode tema root-owned.** `Main.qml`, `metadata.desktop`, font, dan lisensi
   hanya bisa diubah lewat `sudo` (`./system/setup-system.sh`).
 - **Hanya data tampilan yang group-writable.** `wallpaper.jpg` dan
-  `theme.conf` dimiliki `root:noctalia-greeter` dengan mode `0664`. User yang
-  masuk grup `noctalia-greeter` bisa memperbarui warna dan background tanpa
+  `theme.conf` dimiliki `root:rice-greeter` dengan mode `0664`. User yang
+  masuk grup `rice-greeter` bisa memperbarui warna dan background tanpa
   sudo, tetapi tidak bisa mengubah kode.
 - **Background di-*bake*.** `$HOME` biasanya `0700`, sehingga user `sddm`
   tidak bisa membacanya. `sddm-theme-sync` menulis hasil blur ke
-  `/var/lib/noctalia-greeter/themes/noctalia/wallpaper.jpg`, bukan menunjuk ke
+  `/var/lib/rice-greeter/themes/rice/wallpaper.jpg`, bukan menunjuk ke
   file di home user.
 - **Tidak ada sudo di skrip sinkron.** `sddm-theme-sync` hanya menulis dua
   file yang memang sudah group-writable. Kalau izinnya salah, skrip gagal
@@ -40,51 +40,51 @@ user lain. Karena itu:
 
 | Path | Owner | Mode | Bisa diubah |
 |---|---|---|---|
-| `/var/lib/noctalia-greeter/` | `root:root` | `0755` | sudo |
-| `/var/lib/noctalia-greeter/themes/` | `root:root` | `0755` | sudo |
-| `.../themes/noctalia/` | `root:root` | `0755` | sudo |
-| `.../themes/noctalia/Main.qml` | `root:root` | `0644` | sudo |
-| `.../themes/noctalia/metadata.desktop` | `root:root` | `0644` | sudo |
-| `.../themes/noctalia/DotGothic16-Regular.ttf` | `root:root` | `0644` | sudo |
-| `.../themes/noctalia/OFL.txt` | `root:root` | `0644` | sudo |
-| `.../themes/noctalia/wallpaper.jpg` | `root:noctalia-greeter` | `0664` | grup |
-| `.../themes/noctalia/theme.conf` | `root:noctalia-greeter` | `0664` | grup |
+| `/var/lib/rice-greeter/` | `root:root` | `0755` | sudo |
+| `/var/lib/rice-greeter/themes/` | `root:root` | `0755` | sudo |
+| `.../themes/rice/` | `root:root` | `0755` | sudo |
+| `.../themes/rice/Main.qml` | `root:root` | `0644` | sudo |
+| `.../themes/rice/metadata.desktop` | `root:root` | `0644` | sudo |
+| `.../themes/rice/DotGothic16-Regular.ttf` | `root:root` | `0644` | sudo |
+| `.../themes/rice/OFL.txt` | `root:root` | `0644` | sudo |
+| `.../themes/rice/wallpaper.jpg` | `root:rice-greeter` | `0664` | grup |
+| `.../themes/rice/theme.conf` | `root:rice-greeter` | `0664` | grup |
 | `/etc/sddm.conf.d/20-theme.conf` | `root:root` | `0644` | sudo |
 
 Cek hasilnya:
 
 ```bash
 stat -c '%U:%G %a %n' \
-  /var/lib/noctalia-greeter/themes/noctalia/Main.qml \
-  /var/lib/noctalia-greeter/themes/noctalia/wallpaper.jpg \
-  /var/lib/noctalia-greeter/themes/noctalia/theme.conf
+  /var/lib/rice-greeter/themes/rice/Main.qml \
+  /var/lib/rice-greeter/themes/rice/wallpaper.jpg \
+  /var/lib/rice-greeter/themes/rice/theme.conf
 ```
 
 Hasil yang benar:
 
 ```
 root:root             644 .../Main.qml
-root:noctalia-greeter 664 .../wallpaper.jpg
-root:noctalia-greeter 664 .../theme.conf
+root:rice-greeter 664 .../wallpaper.jpg
+root:rice-greeter 664 .../theme.conf
 ```
 
 ---
 
-## 3. Grup `noctalia-greeter`
+## 3. Grup `rice-greeter`
 
-`setup-system.sh` membuat grup sistem `noctalia-greeter` dan menambahkan user
+`setup-system.sh` membuat grup sistem `rice-greeter` dan menambahkan user
 yang menjalankan installer ke grup itu.
 
 ```bash
-getent group noctalia-greeter
-id -nG "$USER" | tr ' ' '\n' | grep -x noctalia-greeter
+getent group rice-greeter
+id -nG "$USER" | tr ' ' '\n' | grep -x rice-greeter
 ```
 
 Keanggotaan grup baru aktif setelah **login ulang**. Karena itu
 `setup-system.sh` menjalankan sinkron pertama dengan:
 
 ```bash
-sudo -u "$USER" -g noctalia-greeter sddm-theme-sync
+sudo -u "$USER" -g rice-greeter sddm-theme-sync
 ```
 
 Dengan cara ini background dan warna langsung terpasang tanpa menunggu
@@ -100,15 +100,15 @@ wallpaper aktif
       │
       │  wallpaper-rotate
       ▼
-noctalia-palette
-      │  ~/.local/state/noctalia/theme-tokens.json
+rice-palette
+      │  ~/.local/state/rice/theme-tokens.json
       ▼
 sddm-theme-sync
       ├── wallpaper.jpg   blur 1920x1080 + dim
       └── theme.conf      warna dari token Material 3 (mode dark)
 ```
 
-- `wallpaper-rotate` memanggil `noctalia-palette`, lalu `sddm-theme-sync`
+- `wallpaper-rotate` memanggil `rice-palette`, lalu `sddm-theme-sync`
   setiap kali wallpaper berubah.
 - `rice-first-run.service` memanggil `sddm-theme-sync` setiap login, jadi
   layar login selalu mengikuti wallpaper terakhir.
@@ -145,7 +145,7 @@ Kalau gagal karena izin:
 
 ```bash
 # pastikan grup aktif di sesi ini
-id -nG | tr ' ' '\n' | grep -x noctalia-greeter
+id -nG | tr ' ' '\n' | grep -x rice-greeter
 
 # kalau belum, logout-login, atau jalankan ulang setup sistem
 ./system/setup-system.sh
@@ -158,7 +158,7 @@ id -nG | tr ' ' '\n' | grep -x noctalia-greeter
 Kode tema ada di repo:
 
 ```
-home/.local/share/noctalia-greeter/theme/
+home/.local/share/rice-greeter/theme/
 ├── Main.qml
 ├── metadata.desktop
 ├── theme.conf
@@ -177,7 +177,7 @@ Skrip itu:
 
 1. menyalin ulang kode tema sebagai `root:root 0644`;
 2. mempertahankan/memperbaiki `wallpaper.jpg` dan `theme.conf` sebagai
-   `root:noctalia-greeter 0664`;
+   `root:rice-greeter 0664`;
 3. menulis `/etc/sddm.conf.d/20-theme.conf`;
 4. menjalankan sinkron pertama.
 
@@ -190,7 +190,7 @@ mengubah owner/mode dan membuat sinkron berikutnya gagal.
 
 ```bash
 timeout 8 sddm-greeter --test-mode \
-  --theme /var/lib/noctalia-greeter/themes/noctalia
+  --theme /var/lib/rice-greeter/themes/rice
 ```
 
 Yang diuji: QML bisa dimuat, font ditemukan, background terbaca, dan warna
@@ -215,7 +215,7 @@ journalctl -u sddm.service -b --no-pager | tail -50
 | Layar login hitam / QML error | `Main.qml` rusak atau dependency Qt kurang | cek `journalctl -u sddm`, pulihkan QML dari repo, jalankan `setup-system.sh` |
 | Background tidak berubah | `wallpaper.current` kosong, `magick` tidak ada, atau izin tulis salah | jalankan `wallpaper-rotate --next`, cek `stat`, jalankan `sddm-theme-sync` |
 | `sddm-theme-sync: tidak punya izin tulis` | user belum masuk grup atau grup belum aktif | logout-login, atau jalankan `./system/setup-system.sh` |
-| Warna login tidak cocok dengan desktop | `theme-tokens.json` belum diperbarui | jalankan `noctalia-palette`, lalu `sddm-theme-sync` |
+| Warna login tidak cocok dengan desktop | `theme-tokens.json` belum diperbarui | jalankan `rice-palette`, lalu `sddm-theme-sync` |
 | Login gagal setelah ganti tema | sesi niri tidak terdaftar | cek `/usr/share/wayland-sessions/`, pilih sesi niri di greeter |
 | DM lain bentrok | `gdm`/`lightdm`/`ly` masih enabled | `sudo systemctl disable --now <dm>` lalu enable `sddm` |
 
@@ -226,7 +226,7 @@ sudo rm -f /etc/sddm.conf.d/20-theme.conf
 sudo systemctl restart sddm
 ```
 
-Tema kustom tetap ada di `/var/lib/noctalia-greeter`; pasang lagi dengan
+Tema kustom tetap ada di `/var/lib/rice-greeter`; pasang lagi dengan
 `./system/setup-system.sh`.
 
 ---
@@ -240,8 +240,8 @@ Tema kustom tetap ada di `/var/lib/noctalia-greeter`; pasang lagi dengan
 Bagian sistem akan menghapus:
 
 - `/etc/sddm.conf.d/20-theme.conf`;
-- `/var/lib/noctalia-greeter`;
-- user dari grup `noctalia-greeter` (grup dihapus kalau kosong).
+- `/var/lib/rice-greeter`;
+- user dari grup `rice-greeter` (grup dihapus kalau kosong).
 
 Untuk mempertahankan tema dan hanya mencopot file `$HOME`:
 
@@ -251,7 +251,7 @@ Untuk mempertahankan tema dan hanya mencopot file `$HOME`:
 
 ---
 
-## 9. Kenapa tidak memakai `greetd` + `noctalia-greeter`?
+## 9. Kenapa tidak memakai `greetd` + `rice-greeter`?
 
 `greetd` adalah display manager lain. Menggantinya berarti mengganti seluruh
 alur login, unit systemd, dan konfigurasi PAM — di luar cakupan rice ini.

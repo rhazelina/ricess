@@ -81,8 +81,8 @@ case "$choice" in
     'Next wallpaper')   need wallpaper-rotate && wallpaper-rotate ;;
     'Regenerate theme')
         wallpaper="$(wallpaper-rotate --current 2>/dev/null || true)"
-        if [ -n "$wallpaper" ] && [ -f "$wallpaper" ] && command -v noctalia-palette >/dev/null 2>&1; then
-            noctalia-palette "$wallpaper"
+        if [ -n "$wallpaper" ] && [ -f "$wallpaper" ] && command -v palette-generate >/dev/null 2>&1; then
+            palette-generate "$wallpaper"
             notify 'Tema diperbarui dari wallpaper'
         else
             notify 'Wallpaper aktif tidak ditemukan'
@@ -94,9 +94,10 @@ case "$choice" in
         fi
         ;;
     'Reload bar')
-        if need noctalia; then
-            noctalia msg config-reload
-            notify 'Noctalia dimuat ulang'
+        if pkill -SIGUSR2 -x waybar 2>/dev/null; then
+            notify 'Bar dimuat ulang'
+        else
+            notify 'Waybar tidak berjalan'
         fi
         ;;
     'Reload niri')

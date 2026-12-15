@@ -13,14 +13,14 @@ menjadi sumber kebenaran, dan cara mengubahnya tanpa merusak alur palet.
 | `home/.config/niri/cfg/keybinds.kdl` | semua keybind |
 | `home/.config/niri/cfg/display.kdl` | override monitor manual (default kosong) |
 | `home/.config/niri/cfg/autostart.kdl` | startup aplikasi dan `graphical-session.target` |
-| `home/.config/niri/noctalia.kdl` | warna niri yang dirender matugen |
+| `home/.config/niri/rice.kdl` | warna niri yang dirender matugen |
 | `home/.config/waybar/config.jsonc` + `style.css` | bar Waybar |
 | `home/.config/deck/style.css` (+ `colors.css` hasil render) | DECK |
 | `home/.local/share/rice/dashboard.py` | aplikasi DECK (GTK4, dipanggil wrapper `dashboard`) |
 | `home/.config/matugen/config.toml` (+ `config-light.toml`) | daftar template palet |
 | `home/.config/matugen/templates/*` | template warna (input matugen) |
-| `home/.config/noctalia/palettes/Wallpaper.json` | palet 16-role hasil generate (runtime) |
-| `home/.local/state/noctalia/theme-tokens.json` | token Material lengkap untuk SDDM |
+| `home/.config/rice/palettes/Wallpaper.json` | palet 16-role hasil generate (runtime) |
+| `home/.local/state/rice/theme-tokens.json` | token Material lengkap untuk SDDM |
 | `home/.local/state/wallpaper.current` | path wallpaper aktif |
 | `home/.config/systemd/user/*.service` | service user rice |
 | `home/.config/swayidle/config` | idle dan lock |
@@ -44,11 +44,11 @@ palette-generate
 pkill -SIGUSR2 waybar
 ```
 
-Token palet runtime tetap disimpan di `~/.local/state/noctalia/`
+Token palet runtime tetap disimpan di `~/.local/state/rice/`
 (`theme-tokens.json`, `tokens-dark.txt`, `tokens-light.txt`) demi
 kompatibilitas konsumen lama (`sddm-theme-sync`, fastfetch,
 `wallpaper-rotate`) — nama direktorinya historis, isinya murni data token.
-Palet 16-role `~/.config/noctalia/palettes/Wallpaper.json` juga tetap
+Palet 16-role `~/.config/rice/palettes/Wallpaper.json` juga tetap
 ditulis generator dengan format yang sama.
 
 **DECK** (`Mod+D`) adalah dashboard sesaat GTK4 di
@@ -69,15 +69,15 @@ total saat ditutup — tidak ada daemon atau polling saat tertutup.
 wallpaper
    │  matugen image <image> --type scheme-content --mode dark/light --source-color-index 0
    ▼
-~/.local/state/noctalia/theme-tokens.json     token lengkap (dark+light)
+~/.local/state/rice/theme-tokens.json     token lengkap (dark+light)
    │
-   ├──► ~/.config/noctalia/palettes/Wallpaper.json   16 role + terminal
+   ├──► ~/.config/rice/palettes/Wallpaper.json   16 role + terminal
    │
    └──► matugen merender semua template di ~/.config/matugen/config.toml
              ├── GTK 3/4
              ├── Qt5ct/Qt6ct
              ├── DECK (colors.css)
-             ├── niri (noctalia.kdl)
+             ├── niri (rice.kdl)
              ├── Waybar (colors.css)
              ├── swaync (notifikasi)
              ├── fuzzel
@@ -94,7 +94,7 @@ didaftarkan di `~/.config/matugen/config.toml` sebagai
 ```toml
 [templates.btop]
 input_path = "./templates/btop.theme.tpl"
-output_path = "~/.config/btop/themes/noctalia.theme"
+output_path = "~/.config/btop/themes/rice.theme"
 ```
 
 Kalau menambah template baru:
@@ -190,7 +190,7 @@ Service dengan `WantedBy=graphical-session.target` ikut naik. Waybar, OSD
 dijalankan lewat `spawn-at-startup`.
 
 > **Status mesin pengembangan:** notifikasi memakai swaync (spawn dari
-> niri); unit mako tersedia sebagai fallback historis. swaybg dan
+> niri); swaybg dan
 > rice-first-run distart eksplisit dari `autostart.kdl`; timer aktif
 > dari unit.
 
@@ -239,8 +239,8 @@ Keybind yang perlu diingat:
 ## 7. btop dan app lain
 
 `btop` memakai template `home/.config/matugen/templates/btop.theme.tpl` yang
-dirender ke `~/.config/btop/themes/noctalia.theme`. `btop.conf` hanya
-menunjuk `color_theme = "noctalia"`.
+dirender ke `~/.config/btop/themes/rice.theme`. `btop.conf` hanya
+menunjuk `color_theme = "rice"`.
 
 App lain mengikuti pola yang sama: config app menyimpan path/opsi, warna
 berasal dari template. Kalau menambah app baru, buat template user dan daftarkan
@@ -290,5 +290,5 @@ git diff
 Kalau mengedit config yang sedang dipakai, jalankan `bootstrap.sh --copy` lagi
 atau `--link` sejak awal. Untuk config niri, `niri msg action load-config-file`
 cukup dan niri juga memuat ulang otomatis saat file berubah. DECK tidak
-perlu reload: tutup lalu buka lagi (`Mod+D`). Shell Noctalia tidak lagi
-dipakai, jadi tidak ada perintah reload Noctalia.
+perlu reload: tutup lalu buka lagi (`Mod+D`). Shell Rice tidak lagi
+dipakai, jadi tidak ada perintah reload Rice.

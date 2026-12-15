@@ -1,5 +1,5 @@
 // ────────────────────────── Window rules ──────────────────────────
-// Warna border/focus-ring ada di noctalia.kdl (di-generate dari palette
+// Warna border/focus-ring ada di rice.kdl (di-generate dari palette
 // wallpaper aktif). Di sini hanya bentuk, radius, dan transparansi.
 
 // Radius seragam untuk semua jendela. Dulu ada rule kedua yang menimpanya
@@ -40,9 +40,9 @@ window-rule {
     }
 }
 
-// Blur the wallpaper behind Noctalia's bar and desktop widgets.
+// Blur the wallpaper behind Rice's bar and desktop widgets.
 layer-rule {
-    match namespace="^noctalia-"
+    match namespace="^rice-"
     background-effect {
         blur true
     }

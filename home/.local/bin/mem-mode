@@ -2,7 +2,7 @@
 # mem-mode — satu saklar untuk "Hemat" vs "Penuh" di mesin 8 GB.
 #
 #   mem-mode hemat   → tutup app berat yang idle (Vesktop, Altus, Spotify, opencode serve).
-#   mem-mode penuh   → kembalikan desktop widget Noctalia.
+#   mem-mode penuh   → kembalikan mode penuh (app berat dibuka lagi manual).
 #   mem-mode status  → tampilkan pemakaian RAM + app terberat.
 #
 # App yang ditutup hanya yang memang bisa hidup lagi tanpa kehilangan kerja:
@@ -48,10 +48,6 @@ case "${1:-status}" in
             pkill -f 'opencode.exe serve' 2>/dev/null || true
         fi
 
-        if command -v noctalia >/dev/null 2>&1; then
-            noctalia msg desktop-widgets-hide >/dev/null 2>&1 || true
-        fi
-
         printf 'hemat\n' > "$MODE_FILE"
         echo "RAM sekarang:"; free -m | awk 'NR<=2'
         notify "Mode hemat" "App berat idle ditutup (Vesktop, Altus, Spotify, opencode serve)"
@@ -59,11 +55,8 @@ case "${1:-status}" in
 
     penuh)
         echo "→ Mode penuh"
-        if command -v noctalia >/dev/null 2>&1; then
-            noctalia msg desktop-widgets-show >/dev/null 2>&1 || true
-        fi
         printf 'penuh\n' > "$MODE_FILE"
-        notify "Mode penuh" "Desktop widget kembali aktif"
+        notify "Mode penuh" "Mode penuh aktif"
         ;;
 
     status|*)

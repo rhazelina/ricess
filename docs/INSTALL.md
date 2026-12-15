@@ -62,7 +62,7 @@ Yang dilakukan, berurutan:
    `~/.dotfiles-backup/<timestamp>/`.
 4. **Wallpaper + palet** — pakai wallpaper yang sudah ada, atau buat wallpaper
    default gradien. Lalu buat palet (matugen) dan gambar lock screen.
-5. **Sistem** — buat grup `noctalia-greeter`, pasang tema SDDM root-owned,
+5. **Sistem** — buat grup `rice-greeter`, pasang tema SDDM root-owned,
    daftarkan tema, enable SDDM/NetworkManager/Bluetooth, set fish sebagai shell.
 6. **Service user** — enable `swaybg`, `rice-first-run`, dan timer rotasi
    wallpaper (Waybar & swaync dijalankan spawn dari niri); mask
@@ -88,7 +88,7 @@ Perbaiki penyebabnya lalu jalankan ulang; installer idempoten.
 
 First-run akan membuat palet dari wallpaper aktif dan merender semua
 template dengan `palette-generate` (matugen). Bila sebelumnya memakai
-Noctalia, state lamanya di `~/.local/state/noctalia/` tidak lagi dibaca —
+Rice, state lamanya di `~/.local/state/rice/` tidak lagi dibaca —
 file token di folder yang sama tetap dipakai `sddm-theme-sync`.
 
 ---
@@ -121,7 +121,7 @@ systemctl --user enable --now swaybg.service \
 
 Urutannya penting: `bootstrap.sh` harus jalan sebelum `setup-system.sh` karena
 `setup-system.sh` memanggil `$HOME/.local/bin/sddm-theme-sync` dan menyalin
-tema dari `home/.local/share/noctalia-greeter/theme` di repo.
+tema dari `home/.local/share/rice-greeter/theme` di repo.
 
 Untuk mengedit dotfiles langsung dari repo, pakai `--link`:
 
@@ -171,25 +171,25 @@ pgrep -x waybar
 
 # Palet dan wallpaper
 cat ~/.local/state/wallpaper.current
-ls -l ~/.config/noctalia/palettes/Wallpaper.json
+ls -l ~/.config/rice/palettes/Wallpaper.json
 
 # Tema SDDM
 stat -c '%U:%G %a %n' \
-  /var/lib/noctalia-greeter/themes/noctalia/Main.qml \
-  /var/lib/noctalia-greeter/themes/noctalia/wallpaper.jpg \
-  /var/lib/noctalia-greeter/themes/noctalia/theme.conf
+  /var/lib/rice-greeter/themes/rice/Main.qml \
+  /var/lib/rice-greeter/themes/rice/wallpaper.jpg \
+  /var/lib/rice-greeter/themes/rice/theme.conf
 
 # Uji layar login tanpa reboot
 timeout 8 sddm-greeter --test-mode \
-  --theme /var/lib/noctalia-greeter/themes/noctalia
+  --theme /var/lib/rice-greeter/themes/rice
 ```
 
 Hasil permission yang benar:
 
 ```
 root:root               644  .../Main.qml
-root:noctalia-greeter   664  .../wallpaper.jpg
-root:noctalia-greeter   664  .../theme.conf
+root:rice-greeter   664  .../wallpaper.jpg
+root:rice-greeter   664  .../theme.conf
 ```
 
 ---
@@ -245,9 +245,9 @@ Yang dilakukan:
 - disable service user rice;
 - backup lalu hapus file yang dilacak repo dari `$HOME`;
 - hapus tema SDDM dan `/etc/sddm.conf.d/20-theme.conf`;
-- keluarkan user dari grup `noctalia-greeter`.
+- keluarkan user dari grup `rice-greeter`.
 
-Paket **tidak** dihapus. State di `~/.local/state/noctalia/` (token palet)
+Paket **tidak** dihapus. State di `~/.local/state/rice/` (token palet)
 dan wallpaper juga dibiarkan supaya bisa kembali tanpa kehilangan data. Untuk melewatkan langkah sistem:
 
 ```bash

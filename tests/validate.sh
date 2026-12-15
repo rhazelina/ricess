@@ -7,7 +7,7 @@
 #    ./tests/validate.sh --no-shellcheck
 #
 #  Exit 0 kalau semua pemeriksaan lolos. Pemeriksaan yang butuh tool tertentu
-#  (niri, noctalia, shellcheck) dilewati dengan pesan kalau tool tidak ada.
+#  (niri, rice, shellcheck) dilewati dengan pesan kalau tool tidak ada.
 # ============================================================================
 
 set -euo pipefail

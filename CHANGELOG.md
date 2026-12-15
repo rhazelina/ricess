@@ -5,6 +5,32 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.13.0] — 2026-12-15
+
+### Berubah
+
+- Versi clean tanpa nama Noctalia: semua path dan nama tema diganti
+  `noctalia-*` → `rice-*` — state token (`~/.local/state/rice`),
+  palet (`~/.config/rice/palettes`), grup `rice-greeter`, tema SDDM
+  `rice` di `/var/lib/rice-greeter/themes/rice`, output matugen
+  (`rice.css`, `rice.kdl`, `rice.conf`, `rice.theme`), dan direktori
+  sumber tema greeter. Migrasi live diverifikasi: palette-generate
+  menulis semua nama baru, greeter baru lolos test-mode, dan
+  `/etc/sddm.conf.d/20-theme.conf` kini `Current=rice`. Deploy lama
+  di `/var/lib/noctalia-greeter` sengaja dibiarkan sebagai cadangan
+  rollback; grup lamanya juga masih ada sampai login ulang.
+- Sisa mako dihapus dari repo: unit `mako.service`, config mako,
+  dan template matugen mako (swaync adalah satu-satunya daemon
+  notifikasi). `packages/rice.txt` kini swaync +
+  swaylock-effects + gtk4/python-gobject.
+- Script yang masih memanggil binary shell lama dibersihkan:
+  `control-center` kini memakai `palette-generate` dan reload
+  Waybar via SIGUSR2; `mem-mode` tidak lagi memanggil desktop
+  widgets shell lama.
+- CI tidak lagi memasang paket shell lama.
+
+---
+
 ## [2.12.1] — 2026-12-15
 
 ### Diperbaiki

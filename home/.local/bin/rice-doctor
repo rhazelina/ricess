@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rice-doctor — cek cepat kesehatan rice niri + Noctalia.
+# rice-doctor — cek cepat kesehatan rice niri + Rice.
 #
 # Pakai: rice-doctor
 # Exit code 0 kalau tidak ada kegagalan (warning boleh).
@@ -66,8 +66,8 @@ if command -v python3 >/dev/null 2>&1; then
 fi
 
 printf '\nPalette & wallpaper\n'
-check_file "palette Wallpaper.json" "$HOME/.config/noctalia/palettes/Wallpaper.json"
-check_file "theme tokens" "$HOME/.local/state/noctalia/theme-tokens.json"
+check_file "palette Wallpaper.json" "$HOME/.config/rice/palettes/Wallpaper.json"
+check_file "theme tokens" "$HOME/.local/state/rice/theme-tokens.json"
 if [ -s "$HOME/.local/state/wallpaper.current" ]; then
     wp="$(head -1 "$HOME/.local/state/wallpaper.current")"
     if [ -f "$wp" ]; then ok "wallpaper aktif: $wp"; else bad "wallpaper aktif tidak ada: $wp"; fi
@@ -99,20 +99,20 @@ else
 fi
 
 printf '\nSDDM\n'
-if [ -f /var/lib/noctalia-greeter/themes/noctalia/Main.qml ]; then
+if [ -f /var/lib/rice-greeter/themes/rice/Main.qml ]; then
     ok "tema SDDM terpasang"
 else
     bad "tema SDDM tidak ada — jalankan ./system/setup-system.sh"
 fi
-if [ -f /etc/sddm.conf.d/20-theme.conf ] && grep -q '^Current=noctalia' /etc/sddm.conf.d/20-theme.conf; then
-    ok "SDDM memakai tema noctalia"
+if [ -f /etc/sddm.conf.d/20-theme.conf ] && grep -q '^Current=rice' /etc/sddm.conf.d/20-theme.conf; then
+    ok "SDDM memakai tema rice"
 else
-    bad "SDDM belum memakai tema noctalia"
+    bad "SDDM belum memakai tema rice"
 fi
-if getent group noctalia-greeter >/dev/null 2>&1 && grep -qx noctalia-greeter <<<"$(id -nG "$USER" | tr ' ' '\n')"; then
-    ok "user masuk grup noctalia-greeter"
+if getent group rice-greeter >/dev/null 2>&1 && grep -qx rice-greeter <<<"$(id -nG "$USER" | tr ' ' '\n')"; then
+    ok "user masuk grup rice-greeter"
 else
-    note "user belum masuk grup noctalia-greeter (perlu re-login setelah setup)"
+    note "user belum masuk grup rice-greeter (perlu re-login setelah setup)"
 fi
 
 printf '\nLayanan sistem\n'

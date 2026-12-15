@@ -1,6 +1,6 @@
-# Swaylock — digenerate oleh Noctalia dari palette wallpaper aktif.
-# Jangan diedit manual: ubah di ~/.config/noctalia/templates/swaylock-config
-# lalu jalankan `noctalia msg templates-apply`.
+# Swaylock — dirender matugen dari palet wallpaper aktif.
+# Jangan diedit manual: ubah di ~/.config/matugen/templates/swaylock-config.tpl
+# lalu jalankan `palette-generate`.
 
 image={{image}}
 scaling=fill

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # palette-generate — satu sumber warna untuk seluruh rice (mesin matugen).
 #
-# Pengganti noctalia-palette: tidak lagi bergantung pada binary Noctalia.
+# Pengganti rice-palette: tidak lagi bergantung pada binary Rice.
 # Turunkan skema Material dari wallpaper aktif dengan matugen
 # (scheme-content, dark+light), render semua template app lewat
 # ~/.config/matugen/config.toml, lalu tulis token dalam format lama
@@ -25,8 +25,8 @@ command -v python3 >/dev/null 2>&1 || {
 
 state_dir="${XDG_STATE_HOME:-$HOME/.local/state}"
 config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
-palette_dir="$config_home/noctalia/palettes"
-token_state="$state_dir/noctalia"
+palette_dir="$config_home/rice/palettes"
+token_state="$state_dir/rice"
 scheme="${PALETTE_SCHEME:-scheme-content}"
 
 image="${1:-}"

@@ -8,7 +8,7 @@ include "./cfg/rules.kdl"
 include "./cfg/misc.kdl"
 
 // Output tidak di-hardcode. Niri memakai mode yang dilaporkan monitor;
-// layout widget Noctalia disesuaikan otomatis oleh rice-display-setup.
+// layout widget Rice disesuaikan otomatis oleh rice-display-setup.
 // Contoh konfigurasi manual ada di cfg/display.kdl.
 
-include "noctalia.kdl"
+include "rice.kdl"

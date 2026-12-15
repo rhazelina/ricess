@@ -3,10 +3,10 @@
 #  setup-system.sh — pengaturan yang butuh sudo & tidak bisa disimpan di $HOME.
 #
 #  Yang dilakukan:
-#    1. grup noctalia-greeter + user
-#    2. tema SDDM root-owned di /var/lib/noctalia-greeter/themes/noctalia
+#    1. grup rice-greeter + user
+#    2. tema SDDM root-owned di /var/lib/rice-greeter/themes/rice
 #       (hanya wallpaper.jpg & theme.conf yang group-writable)
-#    3. /etc/sddm.conf.d/20-theme.conf  → Current=noctalia
+#    3. /etc/sddm.conf.d/20-theme.conf  → Current=rice
 #    4. enable sddm, NetworkManager, bluetooth, systemd-oomd
 #    5. fish sebagai shell default
 #    6. sinkron wallpaper + theme.conf dari palette aktif
@@ -17,10 +17,10 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-THEME_SRC="$REPO/home/.local/share/noctalia-greeter/theme"
-THEME_ROOT="/var/lib/noctalia-greeter"
-THEME_DST="$THEME_ROOT/themes/noctalia"
-GROUP="noctalia-greeter"
+THEME_SRC="$REPO/home/.local/share/rice-greeter/theme"
+THEME_ROOT="/var/lib/rice-greeter"
+THEME_DST="$THEME_ROOT/themes/rice"
+GROUP="rice-greeter"
 ME="${SUDO_USER:-$(id -un)}"
 USER_HOME="$(getent passwd "$ME" | cut -d: -f6)"
 DRY=0
@@ -53,7 +53,7 @@ printf 'kamu akan diminta password sudo.\n'
 sudo -v
 
 # ---------------------------------------------------------------------------
-step "1/6 Grup noctalia-greeter"
+step "1/6 Grup rice-greeter"
 if getent group "$GROUP" >/dev/null 2>&1; then
     ok "grup sudah ada: $GROUP"
 else
@@ -96,8 +96,8 @@ prepare_shared_file "theme.conf" "$THEME_SRC/theme.conf"
 
 if [ -f "$THEME_SRC/wallpaper.jpg" ]; then
     prepare_shared_file "wallpaper.jpg" "$THEME_SRC/wallpaper.jpg"
-elif [ -f /usr/share/noctalia/assets/noctalia-wallpaper.png ]; then
-    prepare_shared_file "wallpaper.jpg" "/usr/share/noctalia/assets/noctalia-wallpaper.png"
+elif [ -f /usr/share/rice/assets/rice-wallpaper.png ]; then
+    prepare_shared_file "wallpaper.jpg" "/usr/share/rice/assets/rice-wallpaper.png"
 elif command -v magick >/dev/null 2>&1; then
     tmp_wall="$(mktemp "${TMPDIR:-/tmp}/sddm-default.XXXXXX.jpg")"
     magick -size 1920x1080 gradient:'#171211-#feb5a1' "$tmp_wall"
@@ -115,7 +115,7 @@ step "3/6 Mendaftarkan tema ke SDDM"
 sudo install -d -m 0755 /etc/sddm.conf.d
 sudo tee /etc/sddm.conf.d/20-theme.conf >/dev/null <<EOF
 [Theme]
-Current=noctalia
+Current=rice
 ThemeDir=$THEME_ROOT/themes
 EOF
 ok "/etc/sddm.conf.d/20-theme.conf"

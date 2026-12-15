@@ -6,9 +6,9 @@
 #    1. disable systemd user service rice
 #    2. backup lalu hapus file yang dilacak repo dari $HOME
 #    3. hapus tema SDDM + /etc/sddm.conf.d/20-theme.conf
-#    4. keluarkan user dari grup noctalia-greeter
+#    4. keluarkan user dari grup rice-greeter
 #
-#  Paket TIDAK dihapus. State Noctalia/wallpaper juga dibiarkan supaya
+#  Paket TIDAK dihapus. State Rice/wallpaper juga dibiarkan supaya
 #  kamu masih bisa kembali tanpa kehilangan data.
 #
 #  Pakai:
@@ -101,16 +101,16 @@ if [ "$KEEP_SYSTEM" = 1 ]; then
     warn "dilewati (--keep-system)"
 elif [ "$DRY" = 1 ]; then
     printf '  [dry-run] hapus /etc/sddm.conf.d/20-theme.conf\n'
-    printf '  [dry-run] hapus /var/lib/noctalia-greeter\n'
-    printf '  [dry-run] keluarkan %s dari grup noctalia-greeter\n' "$USER"
+    printf '  [dry-run] hapus /var/lib/rice-greeter\n'
+    printf '  [dry-run] keluarkan %s dari grup rice-greeter\n' "$USER"
 else
     if confirm "hapus tema SDDM dan konfigurasi sistem? butuh sudo"; then
         sudo rm -f /etc/sddm.conf.d/20-theme.conf
-        sudo rm -rf /var/lib/noctalia-greeter
-        if getent group noctalia-greeter >/dev/null 2>&1; then
-            sudo gpasswd -d "$USER" noctalia-greeter >/dev/null 2>&1 || true
-            if [ -z "$(getent group noctalia-greeter | cut -d: -f4)" ]; then
-                sudo groupdel noctalia-greeter 2>/dev/null || true
+        sudo rm -rf /var/lib/rice-greeter
+        if getent group rice-greeter >/dev/null 2>&1; then
+            sudo gpasswd -d "$USER" rice-greeter >/dev/null 2>&1 || true
+            if [ -z "$(getent group rice-greeter | cut -d: -f4)" ]; then
+                sudo groupdel rice-greeter 2>/dev/null || true
             fi
         fi
         ok "tema SDDM + grup dibersihkan"

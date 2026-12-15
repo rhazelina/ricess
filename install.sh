@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================================
-#  install.sh — instalasi otomatis penuh rice Arch/CachyOS (niri + Noctalia).
+#  install.sh — instalasi otomatis penuh rice Arch/CachyOS (niri + Rice).
 #
 #  Satu perintah, dari awal sampai siap reboot:
 #     ./install.sh
@@ -80,7 +80,7 @@ read_list() {
 }
 
 printf '%s\n' "${c_b}╭──────────────────────────────────────────────╮${c_0}"
-printf '%s\n' "${c_b}│  rice Arch/CachyOS · niri + Noctalia · v1.0  │${c_0}"
+printf '%s\n' "${c_b}│  rice Arch/CachyOS · niri + Rice · v1.0  │${c_0}"
 printf '%s\n' "${c_b}╰──────────────────────────────────────────────╯${c_0}"
 
 # ---------------------------------------------------------------------------
@@ -304,15 +304,15 @@ else
     check "config Waybar ada"             "[ -f '$HOME/.config/waybar/config.jsonc' ]"
     check "niri config valid"               "niri validate -c '$HOME/.config/niri/config.kdl'"
     check "config matugen valid"          "python3 -c \"import tomllib; tomllib.load(open('$HOME/.config/matugen/config.toml','rb')); tomllib.load(open('$HOME/.config/matugen/config-light.toml','rb'))\""
-    check "palette Wallpaper.json"          "[ -s '$HOME/.config/noctalia/palettes/Wallpaper.json' ]"
-    check "token palette lengkap"            "[ -s '$HOME/.local/state/noctalia/theme-tokens.json' ]"
+    check "palette Wallpaper.json"          "[ -s '$HOME/.config/rice/palettes/Wallpaper.json' ]"
+    check "token palette lengkap"            "[ -s '$HOME/.local/state/rice/theme-tokens.json' ]"
     check "gambar lock screen"               "[ -s '$HOME/.local/share/wallpapers/lock-current.jpg' ]"
     check "skrip rice executable"           "[ -x '$HOME/.local/bin/palette-generate' ] && [ -x '$HOME/.local/bin/waybar-notifications' ]"
     check "font MesloLGS terpasang"         "fc-list | grep -qi 'MesloLGS Nerd Font Mono'"
-    check "tema SDDM ter-deploy"            "[ -f /var/lib/noctalia-greeter/themes/noctalia/Main.qml ]"
-    check "SDDM memakai tema noctalia"      "grep -q '^Current=noctalia' /etc/sddm.conf.d/20-theme.conf"
-    check "grup noctalia-greeter ada"       "getent group noctalia-greeter"
-    check "user di grup noctalia-greeter"   "getent group noctalia-greeter | cut -d: -f4 | tr ',' '\n' | grep -qx '$USER'"
+    check "tema SDDM ter-deploy"            "[ -f /var/lib/rice-greeter/themes/rice/Main.qml ]"
+    check "SDDM memakai tema rice"      "grep -q '^Current=rice' /etc/sddm.conf.d/20-theme.conf"
+    check "grup rice-greeter ada"       "getent group rice-greeter"
+    check "user di grup rice-greeter"   "getent group rice-greeter | cut -d: -f4 | tr ',' '\n' | grep -qx '$USER'"
     check "fish shell default"              "[ \"$(getent passwd "$USER" | cut -d: -f7)\" = \"$(command -v fish)\" ]"
     check "service user enabled"            "systemctl --user is-enabled wallpaper-rotate.timer"
     check "wallpaper aktif valid"           "[ -s '$wallpaper_state' ] && [ -f \"$(head -1 "$wallpaper_state")\" ]"
@@ -334,7 +334,7 @@ fi
 
 cat <<EOF
   Langkah berikutnya:
-    1. logout / reboot untuk masuk ke sesi niri + Noctalia
+    1. logout / reboot untuk masuk ke sesi niri + Rice
     2. layout widget menyesuaikan monitor otomatis saat login
     3. ganti wallpaper kapan saja:
          wallpaper-rotate --next
@@ -352,6 +352,6 @@ cat <<EOF
      Mod+Shift+L  → lock screen
 
   Uji layar login tanpa reboot:
-     timeout 8 sddm-greeter --test-mode --theme /var/lib/noctalia-greeter/themes/noctalia
+     timeout 8 sddm-greeter --test-mode --theme /var/lib/rice-greeter/themes/rice
 
 EOF

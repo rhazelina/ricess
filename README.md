@@ -12,7 +12,7 @@ layar login SDDM.
 
 Repo ini sengaja dibuat **self-contained**: tema SDDM kustom, font,
 template warna, dan skrip runtime ikut disimpan di sini. Mesin baru cukup
-menjalankan satu perintah. Shell Noctalia lama sudah tidak dipakai —
+menjalankan satu perintah. Shell Rice lama sudah tidak dipakai —
 rice berjalan di atas niri + Waybar + DECK (lihat Catatan di akhir).
 
 ---
@@ -37,14 +37,13 @@ rice berjalan di atas niri + Waybar + DECK (lihat Catatan di akhir).
 - **SDDM kustom.** Tema QML sendiri (jam retro DotGothic, kanji 現在時刻,
   tanggal Jepang + Indonesia, skala font responsif). Installer memasangnya
   root-owned; hanya `wallpaper.jpg` & `theme.conf` yang group-writable
-  (grup `noctalia-greeter`) sehingga bisa diperbarui tanpa sudo. Mesin
+  (grup `rice-greeter`) sehingga bisa diperbarui tanpa sudo. Mesin
   pengembangan repo ini masih memakai model lama (direktori milik user) —
   lihat [docs/SDDM.md](docs/SDDM.md).
 - **Service systemd user.** Unit swaybg, first-run, dan timer rotasi
   wallpaper tersedia dan di-enable installer — bisa di-restart dan dicek
   sendiri-sendiri. Waybar dan swaync dijalankan langsung dari autostart
-  niri; mako tidak lagi dipakai (unitnya masih tersedia sebagai fallback
-  historis).
+  niri.
 - **Installer idempoten.** Paket dipisah core/apps/AUR. `explicit.txt` hanya
   referensi mesin lama dan tidak pernah dipasang otomatis.
 - **Dokumentasi dan tes.** Ada `tests/validate.sh`, fixture monitor, dan CI
@@ -76,7 +75,7 @@ Layar login SDDM kustom — jam DotGothic, kanji 現在時刻, tanggal Jepang +
 Indonesia, dengan skala font responsif:
 
 <p align="center">
-  <img src="docs/screenshots/sddm.webp" alt="Layar login SDDM noctalia" width="880">
+  <img src="docs/screenshots/sddm.webp" alt="Layar login SDDM rice" width="880">
 </p>
 
 ---
@@ -126,14 +125,14 @@ Opsi yang sering dipakai:
 ./install.sh --yes                     # tanpa konfirmasi
 ```
 
-Jejak kompatibilitas lama: direktori `~/.local/state/noctalia/` masih
+Jejak kompatibilitas lama: direktori `~/.local/state/rice/` masih
 dipakai `palette-generate` untuk menyimpan token palet, dan tema SDDM
-tetap bernama `noctalia` — keduanya hanya nama path/file historis.
-Paket shell Noctalia tidak lagi diinstal dan tidak lagi dibaca rice ini.
+tetap bernama `rice` — keduanya hanya nama path/file historis.
+Paket shell Rice tidak lagi diinstal dan tidak lagi dibaca rice ini.
 
 ### Setelah installer selesai
 
-1. Logout lalu login ulang (atau reboot) supaya grup `noctalia-greeter` dan
+1. Logout lalu login ulang (atau reboot) supaya grup `rice-greeter` dan
    service user aktif.
 2. Taruh gambar di `~/Pictures/Wallpaper/` kalau ingin wallpaper sendiri.
 3. Ganti wallpaper kapan saja:
@@ -152,7 +151,7 @@ Paket shell Noctalia tidak lagi diinstal dan tidak lagi dibaca rice ini.
 Tes layar login tanpa reboot:
 
 ```bash
-timeout 8 sddm-greeter --test-mode --theme /var/lib/noctalia-greeter/themes/noctalia
+timeout 8 sddm-greeter --test-mode --theme /var/lib/rice-greeter/themes/rice
 ```
 
 ---
@@ -164,9 +163,9 @@ timeout 8 sddm-greeter --test-mode --theme /var/lib/noctalia-greeter/themes/noct
           │
           │  palette-generate (matugen, scheme-content)
           ▼
-  ~/.local/state/noctalia/theme-tokens.json     Material 3 lengkap (dark+light)
+  ~/.local/state/rice/theme-tokens.json     Material 3 lengkap (dark+light)
           │
-          ├──► ~/.config/noctalia/palettes/Wallpaper.json   16 role (kompatibilitas)
+          ├──► ~/.config/rice/palettes/Wallpaper.json   16 role (kompatibilitas)
           │
           └──► matugen merender semua template
                     ├── GTK 3/4 · Qt5/6 · niri · Waybar · DECK
@@ -175,7 +174,7 @@ timeout 8 sddm-greeter --test-mode --theme /var/lib/noctalia-greeter/themes/noct
 ```
 
 `$HOME` biasanya bermode `700`, jadi user `sddm` tidak bisa membacanya.
-Karena itu background login di-*bake* ke `/var/lib/noctalia-greeter/`
+Karena itu background login di-*bake* ke `/var/lib/rice-greeter/`
 (world-readable), bukan dibaca langsung dari home user.
 
 Terminal sengaja tidak ikut dalam diagram ini: Alacritty memakai tema
@@ -204,7 +203,7 @@ statis Gruvbox (`themes/gruvbox.toml`) yang tidak dirender matugen.
 │   ├── .local/bin/               # skrip runtime rice (termasuk wrapper DECK)
 │   └── .local/share/
 │       ├── rice/                 # aplikasi DECK (dashboard.py)
-│       └── noctalia-greeter/     # tema SDDM + font + OFL
+│       └── rice-greeter/     # tema SDDM + font + OFL
 ├── tests/
 │   ├── validate.sh
 │   └── fixtures/                 # output niri untuk tes layout
@@ -226,8 +225,7 @@ statis Gruvbox (`themes/gruvbox.toml`) yang tidak dirender matugen.
 
 Unit berikut di-enable installer di mesin baru. `swaybg` dan
 `rice-first-run` distart eksplisit dari `autostart.kdl` niri; Waybar dan
-swaync di-spawn langsung dari niri. `mako.service` masih ada di repo
-sebagai fallback historis bila swaync tidak dipakai.
+swaync di-spawn langsung dari niri. 
 
 | Unit | Fungsi |
 |---|---|
@@ -277,7 +275,7 @@ Daftar lengkap ada di `home/.config/niri/cfg/keybinds.kdl`.
 - `packages/explicit.txt` adalah snapshot `pacman -Qe` dari mesin lama. Isinya
   termasuk kernel, driver, dan aplikasi pribadi. **Jangan pasang otomatis.**
 - Tool lama seperti `ns`, `nocatoo`, `noctoprevi`, `archpurge`, `fixwall`,
-  `noctalia-palette`, dan `rice-display-setup` tidak termasuk rice ini
+  `rice-palette`, dan `rice-display-setup` tidak termasuk rice ini
   (palet kini dari `palette-generate`/matugen). Kalau masih dipakai, pasang
   dan rawat terpisah — lihat [docs/OPTIONAL.md](docs/OPTIONAL.md).
 - Wallpaper berganti otomatis tiap hari pukul 07:00 lewat
