@@ -204,6 +204,13 @@ dijalankan lewat `spawn-at-startup`.
 > rice-first-run distart eksplisit dari `autostart.kdl`; timer aktif
 > dari unit.
 
+Sesi yang sengaja dirampingkan (mesin pengembangan): entri autostart
+agen demo geoclue dan notifikasi limine disembunyikan lewat override
+`~/.config/autostart/` yang ikut di repo ini, backend portal
+mengutamakan `wlr;gtk` (`xdg-desktop-portal/portals.conf`), dan backend
+portal GNOME, `playerctld`, serta at-spi di-mask secara lokal. Service
+proyek pribadi (database, watcher) tidak pernah di-enable installer.
+
 Perintah berguna:
 
 ```bash

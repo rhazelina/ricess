@@ -187,6 +187,10 @@ Beberapa hal di mesin pengembang tidak masuk repo karena bersifat pribadi:
 - **zram / swappiness / systemd-oomd** — zram & swappiness dari CachyOS;
   `systemd-oomd` di-enable installer (preset CachyOS disabled — penting di
   RAM 8 GB). Di Arch vanilla, atur sendiri kalau ingin perilaku serupa.
+- **MariaDB** — terpasang untuk pengembangan lokal tapi tidak di-enable:
+  sekarang start manual saja (`sudo systemctl start mariadb`), karena
+  server database yang selalu nyala memakan ~200 MB RAM idle. Installer
+  rice tidak pernah mengaktifkannya.
 - **Wallpaper pribadi** — tidak disertakan. Taruh di
   `~/Pictures/Wallpaper/`.
 

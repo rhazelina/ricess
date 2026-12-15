@@ -8,6 +8,21 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.15.1] — 2026-12-15
+
+### Changed
+
+- Session slimming: geoclue demo agent and limine notification autostarts
+  ship as `Hidden=true` overrides in `home/.config/autostart/`; portal
+  backends now prefer `wlr;gtk` via a shipped `portals.conf` (GNOME portal
+  masked on the development machine). `playerctld` and at-spi are masked
+  locally. Personal watcher services were stopped and disabled; MariaDB
+  is disabled by default on the development machine (manual start only,
+  ~200 MB idle saved). Media keys and Waybar mpris were verified to work
+  without `playerctld`, and the GTK file chooser works on the gtk portal.
+
+---
+
 ## [2.15.0] — 2026-12-15
 
 ### Added

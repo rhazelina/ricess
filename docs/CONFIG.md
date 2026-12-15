@@ -199,6 +199,13 @@ the clipboard watch keep running via `spawn-at-startup`.
 > niri); swaybg and rice-first-run are started explicitly from
 > `autostart.kdl`; the timer is active from its unit.
 
+Deliberately slimmed session (development machine): the geoclue demo
+agent and limine notifications autostart entries are hidden via
+`~/.config/autostart/` overrides shipped in this repo, portal backends
+prefer `wlr;gtk` (`xdg-desktop-portal/portals.conf`), and the GNOME
+portal backend, `playerctld`, and at-spi are masked locally. Personal
+project services (databases, watchers) are never enabled by the installer.
+
 Useful commands:
 
 ```bash

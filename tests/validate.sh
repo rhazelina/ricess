@@ -185,7 +185,7 @@ done
 # ---------------------------------------------------------------------------
 head "7. Bar & palet"
 
-for f in home/.config/waybar/config.jsonc home/.config/waybar/style.css home/.config/matugen/config.toml home/.config/matugen/config-light.toml home/.local/bin/palette-generate home/.local/bin/waybar-weather home/.local/bin/waybar-updates home/.local/bin/dashboard home/.config/deck/style.css home/.config/deck/colors.css home/.config/matugen/templates/deck-colors.css.tpl home/.local/share/rice/dashboard.py; do
+for f in home/.config/waybar/config.jsonc home/.config/waybar/style.css home/.config/matugen/config.toml home/.config/matugen/config-light.toml home/.local/bin/palette-generate home/.local/bin/waybar-weather home/.local/bin/waybar-updates home/.local/bin/dashboard home/.config/deck/style.css home/.config/deck/colors.css home/.config/matugen/templates/deck-colors.css.tpl home/.local/share/rice/dashboard.py home/.config/xdg-desktop-portal/portals.conf home/.config/autostart/geoclue-demo-agent.desktop home/.config/autostart/limine-snapper-notify.desktop home/.config/autostart/limine-restore-notify.desktop; do
     if [ -f "$f" ]; then ok "ada $f"; else bad "tidak ada $f"; fi
 done
 

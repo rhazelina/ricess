@@ -194,6 +194,10 @@ in the repo:
   CachyOS; `systemd-oomd` is enabled by the installer (the CachyOS preset
   is disabled — important on 8 GB RAM). On vanilla Arch, configure these
   yourself for similar behavior.
+- **MariaDB** — installed for local development but not enabled: it now
+  starts manually only (`sudo systemctl start mariadb`), because an
+  always-on database server costs ~200 MB of idle RAM. The rice installer
+  never enables it.
 - **Personal wallpapers** — not included. Put yours in
   `~/Pictures/Wallpaper/`.
 
