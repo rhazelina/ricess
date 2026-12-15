@@ -5,6 +5,21 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.13.1] — 2026-12-15
+
+### Diperbaiki
+
+- Screenshot README disegarkan dari terminal live: `terminal.webp`
+  kini tangkapan fastfetch terkini (swatch Gruvbox statis, bukan
+  palet matugen lama) dan `sddm.webp` memakai greeter `rice`
+  test-mode dengan palet aktif. Caption terminal dan tabel keybind
+  diselaraskan (swatch statis; shortcut `Esc`/`1`–`6` DECK).
+- CONFIG mendapat sub-bab layout bar 48px: cluster tray permanen,
+  backlight ikon-only, dan catatan selector grup Waybar 0.16
+  (`#tray-drawer`/`#info`, bukan `#group-*`).
+
+---
+
 ## [2.13.0] — 2026-12-15
 
 ### Berubah

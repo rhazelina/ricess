@@ -54,7 +54,7 @@ rice berjalan di atas niri + Waybar + DECK (lihat Catatan di akhir).
 ## Tampilan
 
 Terminal dengan fastfetch retro pixel — logo blok bulan sabit + CACHYOS,
-kunci modul pendek, dan swatch palet aktif di baris PALETTE.
+kunci modul pendek, dan swatch Gruvbox statis di baris PALETTE.
 
 <p align="center">
   <img src="docs/screenshots/terminal.webp" alt="Fastfetch retro pixel" width="880">
@@ -251,7 +251,7 @@ Waybar (bar), swaync (notifikasi), dan service lain yang dijalankan niri saat st
 | `Mod+Ctrl+M` | status memori |
 | `Mod+Alt+L` | lock screen |
 | `Mod+Alt+K` | menu perintah (rice-menu) |
-| `Mod+D` | DECK dashboard sesaat |
+| `Mod+D` | DECK dashboard sesaat (`Esc` tutup, `1`–`6` aksi) |
 | `Mod+B` | browser (firefox) |
 | `Mod+V` | riwayat clipboard |
 

@@ -59,6 +59,16 @@ bluetoothctl, `/proc`, `/sys`) dan warnanya dari
 `~/.config/deck/colors.css` hasil render matugen. Prosesnya mati
 total saat ditutup — tidak ada daemon atau polling saat tertutup.
 
+**Layout bar (48px).** Bar datar setinggi 48px dengan `spacing` 10:
+workspaces angka (pill primary hanya pada yang fokus), sysinfo
+CPU/RAM satu pill, mpris maks 16 karakter dan sembunyi saat berhenti,
+backlight ikon-only (persen di tooltip), dan cluster tray permanen
+berbentuk pill di ujung kanan (Bluetooth, nightlight, caffeine, ikon
+tray selalu terlihat — bukan drawer hover). Selector grup di Waybar
+0.16 memakai nama grupnya saja (`#tray-drawer`, `#info`); awalan
+`#group-` tidak cocok dengan node widget dan membuat style grup
+tidak terapply sama sekali.
+
 ---
 
 ## 3. Alur palet
