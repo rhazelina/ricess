@@ -5,6 +5,29 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.10.0] — 2026-12-15
+
+### Berubah
+
+- Tray drawer Waybar di-redesign struktural: drawer hover diganti
+  cluster pill permanen (Bluetooth, nightlight, idle, tray selalu
+  terlihat dalam satu pill). Percobaan expand-terakhir + 
+  `always-visible-class` terbukti tidak bekerja di Waybar 0.16
+  (modul pertama selalu menjadi leader).
+- **Perbaikan akar masalah spacing**: selector grup yang benar di
+  Waybar 0.16 adalah `#tray-drawer` dan `#info`, bukan `#group-*` —
+  semua style grup (padding, margin, latar) sebelumnya tidak pernah
+  diterapkan, termasuk pada drawer lama. Selector diperbaiki
+  sekalian di grup info (weather/updates).
+- DECK zona UPDATE: lima baris paket dengan versi target
+  (`paket → versi`) dan tombol "Jalankan update" rata kiri.
+- DECK zona NOTIFIKASI: baris inhibitor aktif (`swaync-client -In`)
+  di antara badge DND dan tombol aksi.
+- Kalender DECK dirapatkan (padding sel 3 → 2px, row spacing 4 → 2)
+  agar strip bawah seimbang.
+
+---
+
 ## [2.9.0] — 2026-12-15
 
 ### Berubah

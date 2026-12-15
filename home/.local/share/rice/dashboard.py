@@ -446,7 +446,7 @@ class Deck(Gtk.Application):
         self.cal_title.set_xalign(0.5)
         self.cal_title.add_css_class("cal-title")
         cal_zone.append(self.cal_title)
-        self.cal_grid = Gtk.Grid(column_spacing=4, row_spacing=4)
+        self.cal_grid = Gtk.Grid(column_spacing=4, row_spacing=2)
         self.cal_grid.set_column_homogeneous(True)
         for col, name in enumerate(["Sn", "Sl", "Rb", "Km", "Jm", "Sb", "Mg"]):
             dow = Gtk.Label(label=name)
@@ -490,6 +490,7 @@ class Deck(Gtk.Application):
         upd_zone.append(upd_spacer)
         upd_btn = Gtk.Button(label="Jalankan update")
         upd_btn.add_css_class("ghost")
+        upd_btn.set_halign(Gtk.Align.START)
         upd_btn.set_tooltip_text("Buka terminal dan jalankan yay")
         upd_btn.connect("clicked", lambda *_: self._updates_run())
         upd_zone.append(upd_btn)
@@ -511,6 +512,10 @@ class Deck(Gtk.Application):
         notif_top.append(self.notif_glyph)
         notif_top.append(notif_count_box)
         notif_zone.append(notif_top)
+        self.inhib_label = Gtk.Label(label="")
+        self.inhib_label.set_xalign(0)
+        self.inhib_label.add_css_class("muted")
+        notif_zone.append(self.inhib_label)
         notif_spacer = Gtk.Box()
         notif_spacer.set_vexpand(True)
         notif_zone.append(notif_spacer)
@@ -810,10 +815,12 @@ class Deck(Gtk.Application):
         if text:
             self.updates_label.set_text(text)
             self.updates_label.remove_css_class("muted")
-            names = [line.split()[0] for line in tooltip.splitlines()
-                     if line.strip()][:3]
-            self.updates_list.set_text(
-                "\n".join(f"• {n}" for n in names))
+            rows = []
+            for line in tooltip.splitlines():
+                parts = line.split()
+                if len(parts) >= 3:
+                    rows.append(f"• {parts[0]} → {parts[-1]}")
+            self.updates_list.set_text("\n".join(rows[:5]))
         else:
             self.updates_label.set_text(f"{I_CHECK} Mutakhir")
             self.updates_label.add_css_class("muted")
@@ -828,6 +835,8 @@ class Deck(Gtk.Application):
         self.notif_glyph.set_text(icon)
         self.notif_big.set_text(f"{count} notifikasi")
         self.dnd_label.set_text("DND aktif" if dnd else "DND nonaktif")
+        inhib = run(["swaync-client", "-In"], timeout=3) or "0"
+        self.inhib_label.set_text(f"Inhibitor aktif: {inhib}")
         for widget in (self.notif_chip, self.notif_glyph, self.dnd_label):
             if dnd:
                 widget.add_css_class("warn")
