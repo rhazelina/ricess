@@ -51,6 +51,7 @@ I_LOCK = chr(0xF023)
 I_MENU = chr(0xF0C9)
 I_POWER = chr(0xF011)
 I_SUN = chr(0xF185)
+I_GLOBE = chr(0xF0AC)
 
 WEEKDAY_ID = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
 MONTH_ID = [
@@ -92,7 +93,7 @@ def read_cpu_stat():
         for line in pathlib.Path("/proc/stat").read_text().splitlines():
             if line.startswith("cpu "):
                 parts = [int(x) for x in line.split()[1:9]]
-                return sum(parts), parts[4]
+                return sum(parts), parts[3]
     except Exception:
         pass
     return 0, 0
@@ -172,6 +173,7 @@ class Deck(Gtk.Application):
         panel.set_halign(Gtk.Align.CENTER)
         panel.set_valign(Gtk.Align.CENTER)
         panel.add_css_class("deck-panel")
+        self._is_stage = output == "HDMI-A-1"
         panel.add_css_class("stage" if output == "HDMI-A-1" else "console")
         win.set_child(panel)
 
@@ -243,7 +245,7 @@ class Deck(Gtk.Application):
         left.append(self.clock_label)
         left.append(self.date_label)
 
-        weather_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        weather_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
         weather_box.add_css_class("header-chip")
         weather_box.set_valign(Gtk.Align.CENTER)
         self.weather_icon_label = Gtk.Label(label=I_SUN)
@@ -281,7 +283,11 @@ class Deck(Gtk.Application):
         # --- Media ---
         media = self._zone("MEDIA")
         glyph_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-        self.media_glyph = Gtk.Label(label=I_MUSIC)
+        self.media_glyph = Gtk.Image.new_from_icon_name(
+            "audio-x-generic-symbolic")
+        self.media_glyph.set_pixel_size(
+            64 if getattr(self, "_is_stage", False) else 48)
+        self.media_glyph.set_valign(Gtk.Align.CENTER)
         self.media_glyph.add_css_class("media-glyph")
         media_text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         self.media_status = Gtk.Label(label="Tidak ada media")
@@ -321,6 +327,10 @@ class Deck(Gtk.Application):
         time_row.append(spacer)
         time_row.append(self.len_label)
         media.append(time_row)
+
+        media_spacer = Gtk.Box()
+        media_spacer.set_vexpand(True)
+        media.append(media_spacer)
 
         controls = Gtk.Box(
             orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
@@ -363,7 +373,9 @@ class Deck(Gtk.Application):
         self.spark = Gtk.DrawingArea()
         self.spark.set_size_request(-1, 48)
         self.spark.set_draw_func(self._draw_spark, None, None)
-        vitals.append(self.spark)
+        spark_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        spark_box.append(self.spark)
+        vitals.append(spark_box)
 
         legend = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
         cpu_leg = Gtk.Label(label="— CPU")
@@ -372,7 +384,7 @@ class Deck(Gtk.Application):
         ram_leg.add_css_class("legend-ram")
         legend.append(cpu_leg)
         legend.append(ram_leg)
-        vitals.append(legend)
+        spark_box.append(legend)
 
         top_title = Gtk.Label(label="PROSES TERBERAT")
         top_title.set_xalign(0)
@@ -394,6 +406,9 @@ class Deck(Gtk.Application):
         self.wifi_label = Gtk.Label(label="WiFi …")
         self.wifi_label.set_xalign(0)
         link.append(self._link_row(I_WIFI, self.wifi_label))
+        self.ip_label = Gtk.Label(label="IP …")
+        self.ip_label.set_xalign(0)
+        link.append(self._link_row(I_GLOBE, self.ip_label))
         self.bt_label = Gtk.Label(label="Bluetooth …")
         self.bt_label.set_xalign(0)
         link.append(self._link_row(I_BT, self.bt_label))
@@ -460,7 +475,8 @@ class Deck(Gtk.Application):
             cells = []
             for col in range(7):
                 lab = Gtk.Label(label="")
-                lab.set_halign(Gtk.Align.CENTER)
+                lab.set_halign(Gtk.Align.FILL)
+                lab.set_xalign(0.5)
                 lab.add_css_class("cal-day")
                 if col >= 5:
                     lab.add_css_class("cal-weekend")
@@ -471,10 +487,18 @@ class Deck(Gtk.Application):
         grid.attach(cal_zone, 0, 0, 1, 1)
 
         upd_zone = self._zone("UPDATE")
+        upd_top = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        self.updates_icon_label = Gtk.Label(label=I_DOWNLOAD)
+        self.updates_icon_label.add_css_class("big-value")
         self.updates_label = Gtk.Label(label="…")
         self.updates_label.set_xalign(0)
         self.updates_label.add_css_class("big-value")
-        upd_zone.append(self.updates_label)
+        upd_top.append(self.updates_icon_label)
+        upd_top.append(self.updates_label)
+        upd_zone.append(upd_top)
+        self.updates_summary = Gtk.Label(label="")
+        self.updates_summary.set_xalign(0)
+        self.updates_summary.add_css_class("muted")
         self.updates_sub = Gtk.Label(label="pacman + AUR")
         self.updates_sub.set_xalign(0)
         self.updates_sub.add_css_class("muted")
@@ -485,6 +509,7 @@ class Deck(Gtk.Application):
         self.updates_list.add_css_class("muted")
         self.updates_list.add_css_class("update-list")
         upd_zone.append(self.updates_list)
+        upd_zone.append(self.updates_summary)
         upd_spacer = Gtk.Box()
         upd_spacer.set_vexpand(True)
         upd_zone.append(upd_spacer)
@@ -516,6 +541,11 @@ class Deck(Gtk.Application):
         self.inhib_label.set_xalign(0)
         self.inhib_label.add_css_class("muted")
         notif_zone.append(self.inhib_label)
+        self.notif_hint = Gtk.Label(
+            label="Riwayat lengkap ada di Panel swaync.")
+        self.notif_hint.set_xalign(0)
+        self.notif_hint.add_css_class("muted")
+        notif_zone.append(self.notif_hint)
         notif_spacer = Gtk.Box()
         notif_spacer.set_vexpand(True)
         notif_zone.append(notif_spacer)
@@ -660,13 +690,19 @@ class Deck(Gtk.Application):
         def stroke(buf, color):
             if len(buf) < 2:
                 return
-            cr.set_source_rgb(*color)
-            cr.set_line_width(2)
             denom = max(1, min(59, len(buf) - 1))
             for i, val in enumerate(buf):
                 x = i * (width - 4) / denom + 2
                 y = height - 3 - (val / 100) * (height - 6)
                 cr.line_to(x, y) if i else cr.move_to(x, y)
+            last_x = (len(buf) - 1) * (width - 4) / denom + 2
+            cr.line_to(last_x, height - 3)
+            cr.line_to(2, height - 3)
+            cr.close_path()
+            cr.set_source_rgba(color[0], color[1], color[2], 0.18)
+            cr.fill_preserve()
+            cr.set_source_rgb(*color)
+            cr.set_line_width(2)
             cr.stroke()
 
         stroke(self.cpu_buf, self.palette["primary"])
@@ -726,6 +762,8 @@ class Deck(Gtk.Application):
             for btn in (self.prev_btn, self.play_btn, self.next_btn):
                 btn.set_sensitive(False)
             self.seek_scale.set_sensitive(False)
+            self.seek_scale.set_visible(False)
+            self.len_label.set_visible(False)
             return
 
         parts = raw.split("|")
@@ -745,11 +783,15 @@ class Deck(Gtk.Application):
         for btn in (self.prev_btn, self.play_btn, self.next_btn):
             btn.set_sensitive(True)
         if self.length_us > 0:
+            self.seek_scale.set_visible(True)
+            self.len_label.set_visible(True)
             self.seek_scale.set_sensitive(True)
             self.seek_scale.set_value(
                 self.position_us * 1000 / self.length_us)
         else:
             self.seek_scale.set_sensitive(False)
+            self.seek_scale.set_visible(False)
+            self.len_label.set_visible(False)
         self.pos_label.set_text(fmt_time(self.position_us))
         self.len_label.set_text(fmt_time(self.length_us))
 
@@ -813,7 +855,14 @@ class Deck(Gtk.Application):
             except Exception:
                 text = ""
         if text:
-            self.updates_label.set_text(text)
+            split_text = text.split(" ", 1)
+            if len(split_text) == 2:
+                icon, count = split_text
+            else:
+                icon, count = I_DOWNLOAD, text
+            self.updates_icon_label.set_text(icon)
+            self.updates_label.set_text(count)
+            self.updates_icon_label.remove_css_class("muted")
             self.updates_label.remove_css_class("muted")
             rows = []
             for line in tooltip.splitlines():
@@ -821,10 +870,16 @@ class Deck(Gtk.Application):
                 if len(parts) >= 3:
                     rows.append(f"• {parts[0]} → {parts[-1]}")
             self.updates_list.set_text("\n".join(rows[:5]))
+            self.updates_summary.set_text(
+                f"Menampilkan {min(len(rows), 5)} dari {count}"
+                if count.isdigit() else "")
         else:
-            self.updates_label.set_text(f"{I_CHECK} Mutakhir")
+            self.updates_icon_label.set_text(I_CHECK)
+            self.updates_label.set_text("Mutakhir")
+            self.updates_icon_label.add_css_class("muted")
             self.updates_label.add_css_class("muted")
             self.updates_list.set_text("")
+            self.updates_summary.set_text("")
 
     def _refresh_notifications(self):
         count = run(["swaync-client", "-c"], timeout=3) or "0"
@@ -855,6 +910,15 @@ class Deck(Gtk.Application):
                 wifi = f"{ssid or 'Tersembunyi'} · {signal}%"
                 break
         self.wifi_label.set_text(wifi)
+        ip_out = run(["nmcli", "-t", "-f", "IP4.ADDRESS", "device", "show"],
+                     timeout=4)
+        ip_value = ""
+        for line in ip_out.splitlines():
+            if line.startswith("IP4.ADDRESS"):
+                ip_value = line.rsplit(":", 1)[1].strip().split("/")[0]
+                if ip_value:
+                    break
+        self.ip_label.set_text(ip_value or "—")
 
         # Bluetooth: perangkat terhubung + baterai bila tersedia
         bt = "Tidak terhubung"
@@ -896,7 +960,7 @@ class Deck(Gtk.Application):
                 continue
         self.batt_label.set_text(batt_text)
         self.batt_bar.set_fraction(frac)
-        self.batt_time_label.set_text(self._battery_time())
+        self.batt_time_label.set_text(self._battery_time() or "Sisa waktu: —")
 
     def _battery_time(self):
         devices = run(["upower", "-e"], timeout=3)
@@ -914,16 +978,15 @@ class Deck(Gtk.Application):
 
     def _refresh_top(self):
         out = run(["ps", "-eo", "pid=,rss=,comm=", "--sort=-rss"], timeout=3)
-        rows = []
-        for line in out.splitlines()[:20]:
+        totals = {}
+        for line in out.splitlines():
             parts = line.split()
             if len(parts) >= 3 and int(parts[0]) != os.getpid():
-                rows.append((parts[2], int(parts[1]) / 1024))
-                if len(rows) == 3:
-                    break
+                totals[parts[2]] = totals.get(parts[2], 0) + int(parts[1])
+        rows = sorted(totals.items(), key=lambda kv: kv[1], reverse=True)[:3]
         for i, lab in enumerate(self.top_labels):
             if i < len(rows):
-                lab.set_text(f"{rows[i][0]} · {rows[i][1]:.0f} MB")
+                lab.set_text(f"{rows[i][0]} · {rows[i][1] / 1024:.0f} MB")
             else:
                 lab.set_text("—")
 
@@ -950,6 +1013,7 @@ class Deck(Gtk.Application):
             for col, day in enumerate(week):
                 lab = self.cal_cells[row_i][col]
                 lab.set_text(str(day) if day else "")
+                lab.set_visible(row_i < len(weeks))
                 lab.remove_css_class("cal-today")
                 if day == now.day:
                     lab.add_css_class("cal-today")

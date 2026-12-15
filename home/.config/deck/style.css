@@ -87,12 +87,7 @@ window {
 }
 
 .media-glyph {
-    font-size: 44px;
     color: @primary;
-}
-
-.stage .media-glyph {
-    font-size: 64px;
 }
 
 .muted {

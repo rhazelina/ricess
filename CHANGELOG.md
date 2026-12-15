@@ -5,6 +5,27 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.11.0] — 2026-12-15
+
+### Diperbaiki
+
+- Bug CPU DECK selalu 100%: field idle yang dibaca adalah `iowait`,
+  diperbaiki ke field `idle` yang benar di `/proc/stat`.
+- Glyph Media yang terbaca "88" diganti ikon simbolik tema
+  (`audio-x-generic-symbolic`); seek-bar disembunyikan saat durasi
+  tidak diketahui (stream radio/video).
+- Proses terberat kini diagregasi per aplikasi (RSS dijumlahkan per
+  nama proses) sehingga tidak ada baris duplikat.
+- Zona LINK mendapat baris alamat IP (nmcli) dan label sisa waktu
+  yang selalu terisi; UPDATE mendapat ringkasan "Menampilkan 5
+  dari N"; NOTIFIKASI mendapat baris petunjuk panel.
+- Sparkline menjadi area chart dengan legenda menempel; kontrol
+  Media rata dasar zona; pill hari ini selebar sel kalender;
+  baris kalender kosong tidak lagi dialokasikan; celah ikon-suhu
+  chip cuaca diperlebar.
+
+---
+
 ## [2.10.0] — 2026-12-15
 
 ### Berubah
