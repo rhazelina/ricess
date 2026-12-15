@@ -1,23 +1,23 @@
 # Third-party notices
 
-Repo ini memuat beberapa komponen pihak ketiga. Semuanya berlisensi MIT dan
-disalin apa adanya (kecuali catatan di bawah) supaya rice bisa dipasang tanpa
-koneksi ke plugin store.
-
+This repo contains a few third-party components, included as-is (except
+where noted below) so the rice can be installed without any plugin store.
 
 ## Font
 
-`home/.local/share/rice-greeter/theme/DotGothic16-Regular.ttf` adalah font
-DotGothic16. Lisensi OFL ada di
+`home/.local/share/rice-greeter/theme/DotGothic16-Regular.ttf` is the
+DotGothic16 font. Its OFL license text is in
 `home/.local/share/rice-greeter/theme/OFL.txt`.
 
-## Tema SDDM
+## SDDM theme
 
-Tema SDDM Rice di `home/.local/share/rice-greeter/theme/` adalah tema
-buatan repo ini (QML), memakai font DotGothic16 di atas. Tidak ada kode tema
-pihak ketiga lain yang disalin.
+The SDDM theme in `home/.local/share/rice-greeter/theme/` is this repo's
+own work (QML), using the DotGothic16 font above. No other third-party
+theme code was copied.
 
-## Screenshot
+## Screenshots
 
-Screenshot di `docs/screenshots/` diambil dari mesin pengembang dan hanya
-dipakai untuk dokumentasi.
+Screenshots in `docs/screenshots/` were taken on the development machine
+and are used for documentation only. The DECK dashboard intentionally has
+no screenshot here: it floats over other windows, and a capture could
+publish whatever happens to be behind it.

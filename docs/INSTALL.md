@@ -1,42 +1,42 @@
-# Instalasi
+# Installation
 
-Panduan ini menjelaskan pemasangan dari nol di **Arch Linux** atau **CachyOS**.
-Installer utama adalah `./install.sh`; semua langkah di bawah juga bisa
-dijalankan manual per bagian.
+This guide covers a from-scratch install on **Arch Linux** or **CachyOS**.
+The main installer is `./install.sh`; every step below can also be run
+manually, piece by piece.
 
 ---
 
-## 1. Prasyarat
+## 1. Prerequisites
 
-- Arch Linux atau CachyOS yang sudah bisa boot ke TTY.
-- User biasa dengan akses `sudo`. **Jangan jalankan installer sebagai root.**
-- Koneksi internet.
-- `pacman` berfungsi dan keyring sudah diperbarui:
+- Arch Linux or CachyOS that already boots to a TTY.
+- A regular user with `sudo` access. **Never run the installer as root.**
+- An internet connection.
+- A working `pacman` with an updated keyring:
 
   ```bash
   sudo pacman -Sy archlinux-keyring
   ```
 
-- Ruang disk minimal sekitar 2 GB untuk paket inti dan tema.
-- Kalau memakai CachyOS, repo CachyOS boleh aktif; installer memakai `pacman`
-  biasa dan tidak peduli repo mana yang menyediakan paket.
+- Roughly 2 GB of free disk space for core packages and themes.
+- On CachyOS, the CachyOS repos may stay enabled; the installer uses plain
+  `pacman` and does not care which repo provides a package.
 
-Installer menolak distro non-Arch. Pesannya kira-kira:
+The installer rejects non-Arch distros. The message reads roughly:
 
 ```
-rice ini hanya untuk Arch/CachyOS (terdeteksi: ...)
+this rice is only for Arch/CachyOS (detected: ...)
 ```
 
 ---
 
-## 2. Ambil repo
+## 2. Get the repo
 
 ```bash
 git clone git@github.com:rhazelina/nockirice.git ~/.dotfiles
 cd ~/.dotfiles
 ```
 
-Bisa juga memakai HTTPS:
+HTTPS works too:
 
 ```bash
 git clone https://github.com/rhazelina/nockirice.git ~/.dotfiles
@@ -44,59 +44,62 @@ git clone https://github.com/rhazelina/nockirice.git ~/.dotfiles
 
 ---
 
-## 3. Jalankan installer
+## 3. Run the installer
 
 ```bash
 ./install.sh
 ```
 
-Yang dilakukan, berurutan:
+What it does, in order:
 
-1. **Preflight** — cek Arch-based, bukan root, `pacman`, `sudo`, dan struktur
-   repo.
-2. **Paket** — tanya dulu sebelum memasang:
-   - `packages/rice.txt` — paket inti (wajib);
-   - `packages/apps.txt` — aplikasi GUI opsional (default: ya);
-   - `packages/aur.txt` — aplikasi AUR opsional (default: tidak).
-3. **Dotfiles** — salin isi `home/` ke `$HOME`. File lama dibackup ke
+1. **Preflight** — checks Arch-based, not root, `pacman`, `sudo`, and the
+   repo structure.
+2. **Packages** — asks before installing:
+   - `packages/rice.txt` — core packages (required);
+   - `packages/apps.txt` — optional GUI apps (default: yes);
+   - `packages/aur.txt` — optional AUR apps (default: no).
+3. **Dotfiles** — copies `home/` into `$HOME`. Old files are backed up to
    `~/.dotfiles-backup/<timestamp>/`.
-4. **Wallpaper + palet** — pakai wallpaper yang sudah ada, atau buat wallpaper
-   default gradien. Lalu buat palet (matugen) dan gambar lock screen.
-5. **Sistem** — buat grup `rice-greeter`, pasang tema SDDM root-owned,
-   daftarkan tema, enable SDDM/NetworkManager/Bluetooth, set fish sebagai shell.
-6. **Service user** — enable `swaybg`, `rice-first-run`, dan timer rotasi
-   wallpaper (Waybar & swaync dijalankan spawn dari niri); mask
-   `localsearch-3`, enable `systemd-oomd`.
-7. **Verifikasi** — cek config niri/Waybar/matugen, palet, font, tema SDDM,
-   grup, dan service.
+4. **Wallpaper + palette** — uses an existing wallpaper, or creates a
+   default gradient one. Then builds the palette (matugen) and the
+   lock-screen image.
+5. **System** — creates the `rice-greeter` group, installs the root-owned
+   SDDM theme, registers the theme, enables SDDM/NetworkManager/Bluetooth,
+   sets fish as the shell.
+6. **User services** — enables `swaybg`, `rice-first-run`, and the
+   wallpaper rotation timer (Waybar & swaync are spawned by niri); masks
+   `localsearch-3`, enables `systemd-oomd`.
+7. **Verification** — checks the niri/Waybar/matugen configs, palette,
+   fonts, SDDM theme, group, and services.
 
-Kalau ada langkah yang gagal, installer berhenti dan menampilkan pesan.
-Perbaiki penyebabnya lalu jalankan ulang; installer idempoten.
+If a step fails, the installer stops and prints a message. Fix the cause
+and rerun; the installer is idempotent.
 
-### Opsi installer
+### Installer options
 
 ```bash
-./install.sh --dry-run                 # simulasi, tidak mengubah apa pun
-./install.sh --link                    # symlink dotfiles ke repo
-./install.sh --copy                    # salin file (default)
-./install.sh --no-packages             # lewati semua paket
-./install.sh --no-apps                 # lewati apps.txt
-./install.sh --no-aur                  # lewati aur.txt
-./install.sh --no-system               # lewati langkah sudo
-./install.sh --yes                     # tanpa konfirmasi
+./install.sh --dry-run                 # simulate, change nothing
+./install.sh --link                    # symlink dotfiles into the repo
+./install.sh --copy                    # copy files (default)
+./install.sh --no-packages             # skip all packages
+./install.sh --no-apps                 # skip apps.txt
+./install.sh --no-aur                  # skip aur.txt
+./install.sh --no-system               # skip the sudo steps
+./install.sh --yes                     # no confirmations
 ```
 
-First-run akan membuat palet dari wallpaper aktif dan merender semua
-template dengan `palette-generate` (matugen). Bila sebelumnya memakai
-Rice, state lamanya di `~/.local/state/rice/` tidak lagi dibaca —
-file token di folder yang sama tetap dipakai `sddm-theme-sync`.
+First-run builds the palette from the active wallpaper and renders every
+template with `palette-generate` (matugen). If you previously used the old
+desktop shell, its settings are no longer read by this rice; the token
+files under `~/.local/state/rice/` are the current palette tokens used by
+`sddm-theme-sync`.
 
 ---
 
-### Memasang versi legacy (tag `v1.1.0`)
+### Installing the legacy version (tag `v1.1.0`)
 
-Interface Noctalia dibekukan di tag `v1.1.0` sebagai arsip yang bisa
-dilihat dan diunduh sebelum memilih versi. Untuk memasangnya:
+The Noctalia interface is frozen at tag `v1.1.0` as an archive anyone can
+browse and download before choosing a version. To install it:
 
 ```bash
 git clone https://github.com/rhazelina/nockirice.git
@@ -105,111 +108,111 @@ git checkout v1.1.0
 ./install.sh
 ```
 
-Peringatan:
+Warnings:
 
-- Versi ini **tidak dirawat**: tidak ada perbaikan bug atau penyesuaian
-  versi baru; teruji pada ekosistem saat tag itu dibuat (lihat README di
-  tag tersebut).
-- Pasang satu versi utuh. Jangan mencampur file config antarversi —
-  path state kedua era berbeda (legacy memakai direktori lamanya,
-  terkini memakai direktori `rice`).
-- Untuk kembali ke versi terkini: `git checkout main` lalu jalankan
-  `./install.sh` lagi.
+- This version is **unmaintained**: no bug fixes or version adjustments;
+  it was tested against the ecosystem of its time (see the README at that
+  tag).
+- Install one whole version. Do not mix config files between versions —
+  the two eras use different state paths (legacy uses its old directories,
+  current uses the `rice` directories).
+- To return to the current version: `git checkout main` and run
+  `./install.sh` again.
 
 ---
 
-## 4. Pemasangan manual per bagian
+## 4. Manual per-piece setup
 
-Kalau tidak ingin memakai `install.sh`:
+If you don't want to use `install.sh`:
 
 ```bash
-# 1. Paket inti
+# 1. Core packages
 ./packages/install-packages.sh --core
 
-# 2. Aplikasi opsional (opsional)
+# 2. Optional apps (optional)
 ./packages/install-packages.sh --apps
 
-# 3. Dotfiles ke $HOME
+# 3. Dotfiles to $HOME
 ./bootstrap.sh --copy
 
-# 4. Setup sistem (sudo)
+# 4. System setup (sudo)
 ./system/setup-system.sh
 
-# 5. Palet dari wallpaper aktif
+# 5. Palette from the active wallpaper
 palette-generate
 
-# 6. Service user
+# 6. User services
 systemctl --user daemon-reload
 systemctl --user enable --now swaybg.service \
     rice-first-run.service wallpaper-rotate.timer
 ```
 
-Urutannya penting: `bootstrap.sh` harus jalan sebelum `setup-system.sh` karena
-`setup-system.sh` memanggil `$HOME/.local/bin/sddm-theme-sync` dan menyalin
-tema dari `home/.local/share/rice-greeter/theme` di repo.
+Order matters: `bootstrap.sh` must run before `setup-system.sh` because
+`setup-system.sh` calls `$HOME/.local/bin/sddm-theme-sync` and copies the
+theme from `home/.local/share/rice-greeter/theme` in the repo.
 
-Untuk mengedit dotfiles langsung dari repo, pakai `--link`:
+To edit dotfiles straight from the repo, use `--link`:
 
 ```bash
 ./bootstrap.sh --link
 ```
 
-Dengan mode ini, file di `$HOME` menjadi symlink ke repo. Jangan pakai `--link`
-kalau repo akan dihapus atau dipindah.
+In this mode the files in `$HOME` become symlinks into the repo. Don't use
+`--link` if you plan to delete or move the repo.
 
 ---
 
-## 5. Login pertama
+## 5. First login
 
-Setelah installer selesai:
+After the installer finishes:
 
-1. Logout dari sesi saat ini.
-2. Login lewat SDDM. Pilih sesi **niri**.
-3. `rice-first-run.service` akan:
-   - membuat palet dari wallpaper;
-   - merender template;
-   - menyinkronkan tema SDDM;
-   - membuat gambar lock screen.
+1. Log out of the current session.
+2. Log in through SDDM. Select the **niri** session.
+3. `rice-first-run.service` will:
+   - build the palette from the wallpaper;
+   - render the templates;
+   - sync the SDDM theme;
+   - create the lock-screen image.
 
-Cek hasilnya:
+Check the result:
 
 ```bash
 rice-doctor
 ```
 
-Kalau ada yang gagal, lihat [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
+If something fails, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
 ---
 
-## 6. Verifikasi
+## 6. Verification
 
-Perintah cepat:
+Quick commands:
 
 ```bash
 # Config
 niri validate -c ~/.config/niri/config.kdl
 python3 -c "import tomllib; tomllib.load(open('$HOME/.config/matugen/config.toml','rb'))"
 
-# Service & bar
+# Services & bar
 systemctl --user status swaybg.service
 pgrep -x waybar
 
-# Palet dan wallpaper
+# Palette and wallpaper
 cat ~/.local/state/wallpaper.current
 ls -l ~/.config/rice/palettes/Wallpaper.json
 
-# Tema SDDM
+# SDDM theme
 stat -c '%U:%G %a %n' \
   /var/lib/rice-greeter/themes/rice/Main.qml \
   /var/lib/rice-greeter/themes/rice/wallpaper.jpg \
   /var/lib/rice-greeter/themes/rice/theme.conf
 
-# Uji layar login tanpa reboot
+# Test the login screen without rebooting
 timeout 8 sddm-greeter --test-mode \
   --theme /var/lib/rice-greeter/themes/rice
 ```
 
-Hasil permission yang benar:
+Correct permission output:
 
 ```
 root:root               644  .../Main.qml
@@ -219,25 +222,27 @@ root:rice-greeter   664  .../theme.conf
 
 ---
 
-## 7. Tes di VM
+## 7. Test in a VM
 
-Sebelum memakai mesin utama, disarankan tes di VM Arch/CachyOS bersih:
+Before using your main machine, a test install in a clean Arch/CachyOS VM
+is recommended:
 
-1. Install Arch minimal (tanpa desktop environment).
-2. Buat user biasa dengan `sudo`.
-3. Clone repo dan jalankan `./install.sh --yes`.
+1. Install minimal Arch (no desktop environment).
+2. Create a regular user with `sudo`.
+3. Clone the repo and run `./install.sh --yes`.
 4. Reboot.
-5. Login ke niri, jalankan `rice-doctor`, lalu uji:
-   - ganti wallpaper;
+5. Log in to niri, run `rice-doctor`, then test:
+   - change wallpaper;
    - lock screen;
-   - logout ke SDDM;
-   - buka terminal, launcher, notifikasi;
-   - cabut/pasang monitor eksternal, lalu logout-login lagi.
+   - log out to SDDM;
+   - open a terminal, the launcher, notifications;
+   - unplug/replug an external monitor, then log out and back in.
 
-Installer tidak mempartisi disk dan tidak menyentuh bootloader. Yang diubah di
-sistem hanya: grup, tema SDDM, `/etc/sddm.conf.d/20-theme.conf`, default target
-`graphical.target`, enable SDDM/NetworkManager/Bluetooth, shell user, dan mask
-`localsearch-3.service` untuk user.
+The installer does not partition disks and does not touch the bootloader.
+The only system changes are: the group, the SDDM theme,
+`/etc/sddm.conf.d/20-theme.conf`, the default `graphical.target`, enabling
+SDDM/NetworkManager/Bluetooth, the user shell, and masking
+`localsearch-3.service` for the user.
 
 ---
 
@@ -249,13 +254,13 @@ git pull
 ./install.sh --no-packages
 ```
 
-Untuk memasang ulang config dari repo (termasuk Waybar & matugen):
+To reinstall configs from the repo (including Waybar & matugen):
 
 ```bash
 ./install.sh --no-packages
 ```
 
-File lama tetap dibackup ke `~/.dotfiles-backup/` oleh bootstrap.
+Old files stay backed up to `~/.dotfiles-backup/` by bootstrap.
 
 ---
 
@@ -265,15 +270,16 @@ File lama tetap dibackup ke `~/.dotfiles-backup/` oleh bootstrap.
 ./uninstall.sh
 ```
 
-Yang dilakukan:
+What it does:
 
-- disable service user rice;
-- backup lalu hapus file yang dilacak repo dari `$HOME`;
-- hapus tema SDDM dan `/etc/sddm.conf.d/20-theme.conf`;
-- keluarkan user dari grup `rice-greeter`.
+- disables the rice user services;
+- backs up, then removes repo-tracked files from `$HOME`;
+- removes the SDDM theme and `/etc/sddm.conf.d/20-theme.conf`;
+- removes the user from the `rice-greeter` group.
 
-Paket **tidak** dihapus. State di `~/.local/state/rice/` (token palet)
-dan wallpaper juga dibiarkan supaya bisa kembali tanpa kehilangan data. Untuk melewatkan langkah sistem:
+Packages are **not** removed. State in `~/.local/state/rice/` (palette
+tokens) and the wallpaper are also left behind so you can return without
+losing data. To skip the system steps:
 
 ```bash
 ./uninstall.sh --keep-system
@@ -281,20 +287,20 @@ dan wallpaper juga dibiarkan supaya bisa kembali tanpa kehilangan data. Untuk me
 
 ---
 
-## 10. Ringkasan perintah
+## 10. Command summary
 
-| Perintah | Fungsi |
+| Command | Function |
 |---|---|
-| `./install.sh` | instalasi penuh |
-| `./install.sh --dry-run` | simulasi |
-| `./bootstrap.sh --copy` | pasang dotfiles saja |
+| `./install.sh` | full installation |
+| `./install.sh --dry-run` | simulation |
+| `./bootstrap.sh --copy` | install dotfiles only |
 | `./bootstrap.sh --link` | symlink dotfiles |
-| `./system/setup-system.sh` | setup sistem saja |
-| `./packages/install-packages.sh --core` | paket inti saja |
-| `./packages/install-packages.sh --apps` | aplikasi opsional |
-| `./packages/install-packages.sh --aur` | paket AUR opsional |
-| `palette-generate` | buat palet dari wallpaper aktif |
-| `wallpaper-rotate --next` | ganti wallpaper |
-| `rice-doctor` | cek kesehatan rice |
-| `./tests/validate.sh` | jalankan semua tes repo |
-| `./uninstall.sh` | copot rice |
+| `./system/setup-system.sh` | system setup only |
+| `./packages/install-packages.sh --core` | core packages only |
+| `./packages/install-packages.sh --apps` | optional apps |
+| `./packages/install-packages.sh --aur` | optional AUR packages |
+| `palette-generate` | build palette from active wallpaper |
+| `wallpaper-rotate --next` | change wallpaper |
+| `rice-doctor` | rice health check |
+| `./tests/validate.sh` | run all repo tests |
+| `./uninstall.sh` | remove rice |

@@ -3,6 +3,21 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versi memakai [Semantic Versioning](https://semver.org/).
 
+> Entries before 2.15.0 are written in Indonesian (historical record).
+> Newer entries are in English; the Indonesian changelog is not maintained separately.
+
+---
+
+## [2.15.0] — 2026-12-15
+
+### Added
+
+- Full English documentation: `README.md` and `docs/*.md` are now in
+  English as the primary versions, with the Indonesian texts preserved
+  as `README.id.md` and `docs/id/*.md`. `THIRD_PARTY_NOTICES.md` is in
+  English. The validator now also checks that the Indonesian copies
+  exist. Historical changelog entries stay in Indonesian.
+
 ---
 
 ## [2.14.0] — 2026-12-15

@@ -189,6 +189,10 @@ for f in home/.config/waybar/config.jsonc home/.config/waybar/style.css home/.co
     if [ -f "$f" ]; then ok "ada $f"; else bad "tidak ada $f"; fi
 done
 
+for f in README.id.md docs/id/CONFIG.md docs/id/INSTALL.md docs/id/SDDM.md docs/id/TROUBLESHOOTING.md docs/id/OPTIONAL.md; do
+    if [ -f "$f" ]; then ok "ada $f"; else bad "tidak ada $f"; fi
+done
+
 head "8. Dry-run installer"
 if ./bootstrap.sh --dry-run --only home >/dev/null 2>&1; then
     ok "bootstrap.sh --dry-run"

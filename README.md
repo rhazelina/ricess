@@ -1,134 +1,138 @@
 # rice — Arch / CachyOS · niri · Waybar
 
-Dotfiles lengkap untuk **Arch Linux** dan **CachyOS** dengan compositor
-**niri** dan bar **Waybar**. Satu sumber warna: palet Material 3 yang
-diturunkan **matugen** dari wallpaper aktif. Ganti wallpaper, seluruh desktop
-ikut berubah — bar, terminal, launcher, notifikasi, lock screen, sampai
-layar login SDDM.
+> 🇬🇧 English (primary). Bahasa Indonesia: [README.id.md](README.id.md) · Indonesian docs: [docs/id/](docs/id/)
+
+Complete dotfiles for **Arch Linux** and **CachyOS** with the **niri**
+compositor and **Waybar** bar. One color source: a Material 3 palette
+derived by **matugen** from the active wallpaper. Change the wallpaper
+and the whole desktop follows — bar, launcher, notifications, lock
+screen, even the SDDM login screen. (The terminal is a deliberate
+exception: Alacritty stays on a static Gruvbox theme.)
 
 <p align="center">
-  <img src="docs/screenshots/desktop.webp" alt="Desktop niri + Waybar (tata letak terkini)" width="880">
+  <img src="docs/screenshots/desktop.webp" alt="Desktop: niri + Waybar (current layout)" width="880">
 </p>
 
-Repo ini sengaja dibuat **self-contained**: tema SDDM kustom, font,
-template warna, dan skrip runtime ikut disimpan di sini. Mesin baru cukup
-menjalankan satu perintah. Shell Rice lama sudah tidak dipakai —
-rice berjalan di atas niri + Waybar + DECK (lihat Catatan di akhir).
+This repo is intentionally **self-contained**: the custom SDDM theme,
+fonts, color templates, and runtime scripts all live here. A new machine
+only needs one command. The old desktop shell is no longer used — this
+rice runs on niri + Waybar + DECK (see Notes at the end).
 
 ---
 
-## Fitur
+## Features
 
-- **Satu palet untuk hampir semua app.** `palette-generate` (matugen)
-  menurunkan palet dari wallpaper, lalu me-render ulang template GTK, Qt,
-  niri, Waybar, swaync, fuzzel, btop, swaylock, Vesktop, dan DECK.
-  Pengecualian yang disengaja: terminal Alacritty memakai tema statis
-  Gruvbox agar kontrasnya stabil di semua wallpaper.
-- **Fastfetch retro pixel.** Logo piksel bulan sabit + CACHYOS, kunci modul
-  pendek, dan swatch Gruvbox statis yang mengikuti tema terminal
-  (`fastfetch-palette`). Jalankan dengan `ff`.
-- **Bar Waybar datar mengikuti palet.** Workspaces niri (angka), launcher,
-  wallpaper, daya, sysinfo CPU/RAM, mpris, jam, cuaca, updates, notifikasi
-  swaync (jumlah + DND), jaringan, audio, backlight, baterai, dan cluster
-  pill permanen (Bluetooth, nightlight, caffeine, tray).
-- **DECK (`Mod+D`).** Dashboard sesaat GTK4: media, vitals, koneksi,
-  kalender, update, notifikasi, dan aksi cepat. Prosesnya mati total
-  saat ditutup, jadi idle tetap RAM 0.
-- **SDDM kustom.** Tema QML sendiri (jam retro DotGothic, kanji 現在時刻,
-  tanggal Jepang + Indonesia, skala font responsif). Installer memasangnya
-  root-owned; hanya `wallpaper.jpg` & `theme.conf` yang group-writable
-  (grup `rice-greeter`) sehingga bisa diperbarui tanpa sudo. Mesin
-  pengembangan repo ini masih memakai model lama (direktori milik user) —
-  lihat [docs/SDDM.md](docs/SDDM.md).
-- **Service systemd user.** Unit swaybg, first-run, dan timer rotasi
-  wallpaper tersedia dan di-enable installer — bisa di-restart dan dicek
-  sendiri-sendiri. Waybar dan swaync dijalankan langsung dari autostart
-  niri.
-- **Installer idempoten.** Paket dipisah core/apps/AUR.
-- **Dokumentasi dan tes.** Ada `tests/validate.sh`, fixture monitor, dan CI
-  Arch Linux.
+- **One palette for almost every app.** `palette-generate` (matugen)
+  derives a palette from the wallpaper and re-renders the GTK, Qt, niri,
+  Waybar, swaync, fuzzel, btop, swaylock, Vesktop, and DECK templates.
+  Deliberate exception: the Alacritty terminal uses a static Gruvbox
+  theme so its contrast stays stable on every wallpaper.
+- **Retro pixel fastfetch.** Crescent-moon pixel logo + CACHYOS, short
+  module keys, and static Gruvbox swatches that follow the terminal
+  theme (`fastfetch-palette`). Run it with `ff`.
+- **Flat Waybar following the palette.** Niri workspaces (numbers),
+  launcher, wallpaper, power, CPU/RAM sysinfo, mpris, clock, weather,
+  updates, swaync notifications (count + DND), network, audio,
+  backlight, battery, and a permanent pill cluster (Bluetooth,
+  nightlight, caffeine, tray).
+- **DECK (`Mod+D`).** An ephemeral GTK4 dashboard: media, vitals,
+  connections, calendar, updates, notifications, and quick actions.
+  The process exits completely when closed, so idle RAM stays 0.
+- **Custom SDDM.** Its own QML theme (retro DotGothic clock, 現在時刻
+  kanji, Japanese + Indonesian dates, responsive font scaling). The
+  installer deploys it root-owned; only `wallpaper.jpg` and
+  `theme.conf` are group-writable (group `rice-greeter`) so they can be
+  updated without sudo. See [docs/SDDM.md](docs/SDDM.md).
+- **User systemd services.** The swaybg, first-run, and wallpaper
+  rotation timer units are shipped and enabled by the installer — they
+  can be restarted and inspected individually. Waybar and swaync are
+  spawned directly from niri autostart.
+- **Idempotent installer.** Packages are split into core/apps/AUR.
+- **Docs and tests.** `tests/validate.sh`, monitor fixtures, and an
+  Arch Linux CI workflow.
 
 ---
 
-## Pilih versi: Waybar (terkini) atau Noctalia (legacy)
+## Choose your version: Waybar (current) or Noctalia (legacy)
 
-Repo ini punya dua era interface. Versi terkini adalah satu-satunya yang
-dirawat aktif; versi Noctalia dibekukan sebagai arsip yang bisa dilihat
-dan diunduh siapa pun **sebelum** memutuskan memasang:
+This repo has two interface eras. The current one is the only actively
+maintained; the Noctalia one is frozen as an archive anyone can browse
+and download **before** deciding what to install:
 
-| Interface | Acuan | Status |
+| Interface | Reference | Status |
 |---|---|---|
-| Terkini — niri + Waybar + DECK | `main` | dirawat aktif |
-| Legacy — niri + Noctalia | tag **`v1.1.0`** | arsip, tidak dirawat |
+| Current — niri + Waybar + DECK | `main` | actively maintained |
+| Legacy — niri + Noctalia | tag **`v1.1.0`** | archive, unmaintained |
 
-Tampilan legacy (dari tree tag `v1.1.0`; file-file ini tidak ada lagi di
+Legacy looks (from the `v1.1.0` tree; these files no longer exist on
 `main`):
 
 <p align="center">
-  <img src="https://github.com/rhazelina/nockirice/blob/v1.1.0/docs/screenshots/widgets.webp" alt="Desktop widgets Noctalia (legacy v1.1.0)" width="430">
-  <img src="https://github.com/rhazelina/nockirice/blob/v1.1.0/docs/screenshots/desktop.webp" alt="Desktop Noctalia (legacy v1.1.0)" width="430">
+  <img src="https://github.com/rhazelina/nockirice/blob/v1.1.0/docs/screenshots/widgets.webp" alt="Noctalia desktop widgets (legacy v1.1.0)" width="430">
+  <img src="https://github.com/rhazelina/nockirice/blob/v1.1.0/docs/screenshots/desktop.webp" alt="Noctalia desktop (legacy v1.1.0)" width="430">
 </p>
 
-- Jelajahi tree legacy:
+- Browse the legacy tree:
   [github.com/rhazelina/nockirice/tree/v1.1.0](https://github.com/rhazelina/nockirice/tree/v1.1.0)
-- Unduh legacy:
+- Download legacy:
   [tar.gz](https://github.com/rhazelina/nockirice/archive/refs/tags/v1.1.0.tar.gz) ·
   [zip](https://github.com/rhazelina/nockirice/archive/refs/tags/v1.1.0.zip)
-- Unduh terkini:
-  [tarball main](https://github.com/rhazelina/nockirice/archive/refs/heads/main.tar.gz)
-- Semua rilis resmi: [GitHub Releases](https://github.com/rhazelina/nockirice/releases)
-  (dibuat manual per tag interface; arsip tag di atas selalu tersedia).
-- Legacy dipasang lewat `git checkout v1.1.0` lalu `./install.sh` — lihat
+- Download current:
+  [main tarball](https://github.com/rhazelina/nockirice/archive/refs/heads/main.tar.gz)
+- Official releases: [GitHub Releases](https://github.com/rhazelina/nockirice/releases)
+  (created manually per interface tag; the tag archives above are always available).
+- Install legacy via `git checkout v1.1.0` then `./install.sh` — see
   [docs/INSTALL.md](docs/INSTALL.md).
-- Peringatan: legacy tidak menerima perbaikan dan teruji pada versi
-  ekosistem saat itu. Jangan mencampur config antarversi — pasang satu
-  versi utuh (path state kedua era berbeda).
+- Warning: legacy receives no fixes and was tested against the ecosystem
+  versions of its time. Do not mix configs between versions — install
+  one whole version (the two eras use different state paths).
 
 ---
 
-## Tampilan
+## Screenshots
 
-Terminal dengan fastfetch retro pixel — logo blok bulan sabit + CACHYOS,
-kunci modul pendek, dan swatch Gruvbox statis di baris PALETTE.
+Terminal with retro pixel fastfetch — crescent-moon block logo +
+CACHYOS, short module keys, and static Gruvbox swatches in the PALETTE row:
 
 <p align="center">
-  <img src="docs/screenshots/terminal.webp" alt="Fastfetch retro pixel" width="880">
+  <img src="docs/screenshots/terminal.webp" alt="Retro pixel fastfetch" width="880">
 </p>
 
-Launcher fuzzel:
+Fuzzel launcher:
 
 <p align="center">
-  <img src="docs/screenshots/launcher.webp" alt="Launcher fuzzel" width="560">
+  <img src="docs/screenshots/launcher.webp" alt="Fuzzel launcher" width="560">
 </p>
 
-Dashboard DECK yang dipanggil dengan `Mod+D` — media, vitals, koneksi,
-kalender, update, dan notifikasi dalam satu panel sesaat. Sengaja tanpa
-screenshot: panelnya melayang di atas jendela lain, jadi tangkapan layar
-bisa ikut mempublikasikan isi jendela di belakangnya.
+The DECK dashboard summoned with `Mod+D` — media, vitals, connections,
+calendar, updates, and notifications in one ephemeral panel. Deliberately
+no screenshot: the panel floats over other windows, so a capture could
+publish whatever is behind it.
 
-Layar login SDDM kustom — jam DotGothic, kanji 現在時刻, tanggal Jepang +
-Indonesia, dengan skala font responsif:
+Custom SDDM login screen — DotGothic clock, 現在時刻 kanji, Japanese +
+Indonesian dates, with responsive font scaling:
 
 <p align="center">
-  <img src="docs/screenshots/sddm.webp" alt="Layar login SDDM rice" width="880">
+  <img src="docs/screenshots/sddm.webp" alt="Rice SDDM login screen" width="880">
 </p>
 
 ---
 
-## Persyaratan
+## Requirements
 
-- Arch Linux atau CachyOS (distro lain ditolak dengan pesan jelas).
-- User biasa dengan akses `sudo`. Jangan jalankan installer sebagai root.
-- Koneksi internet untuk mengambil paket.
-- Partisi/systemd yang normal (installer memakai `systemctl`, `chsh`, dan SDDM).
+- Arch Linux or CachyOS (other distros are rejected with a clear message).
+- A regular user with `sudo` access. Never run the installer as root.
+- An internet connection to fetch packages.
+- A normal partitioning/systemd setup (the installer uses `systemctl`,
+  `chsh`, and SDDM).
 
-Kalau memakai laptop dengan hybrid GPU atau monitor eksternal, niri akan
-memakai mode preferred masing-masing monitor. Override manual bisa ditambahkan
-di `~/.config/niri/cfg/display.kdl` (contohnya sudah ada, dalam komentar).
+On laptops with hybrid GPUs or external monitors, niri uses each
+monitor's preferred mode. Manual overrides can be added to
+`~/.config/niri/cfg/display.kdl` (examples are included, commented out).
 
 ---
 
-## Instalasi cepat
+## Quick install
 
 ```bash
 git clone git@github.com:rhazelina/nockirice.git ~/.dotfiles
@@ -136,54 +140,53 @@ cd ~/.dotfiles
 ./install.sh
 ```
 
-Installer berjalan berurutan:
+The installer runs in order:
 
-| Tahap | Isi |
+| Stage | Contents |
 |---|---|
-| 1 | preflight: Arch-based, bukan root, `pacman`, `sudo`, struktur repo |
-| 2 | paket inti (`packages/rice.txt`), aplikasi opsional (`apps.txt`), AUR opsional (`aur.txt`) |
-| 3 | salin dotfiles ke `$HOME` dengan backup otomatis |
-| 4 | siapkan wallpaper default, palet, dan gambar lock screen |
-| 5 | setup sistem via sudo: grup, tema SDDM, service, systemd-oomd, fish |
-| 6 | enable systemd user service |
-| 7 | verifikasi config, palet, font, tema, dan service |
+| 1 | preflight: Arch-based, not root, `pacman`, `sudo`, repo structure |
+| 2 | core packages (`packages/rice.txt`), optional apps (`apps.txt`), optional AUR (`aur.txt`) |
+| 3 | copy dotfiles to `$HOME` with automatic backups |
+| 4 | prepare the default wallpaper, palette, and lock-screen image |
+| 5 | system setup via sudo: group, SDDM theme, services, systemd-oomd, fish |
+| 6 | enable user systemd services |
+| 7 | verify configs, palette, fonts, theme, and services |
 
-Opsi yang sering dipakai:
+Common options:
 
 ```bash
-./install.sh --dry-run                 # simulasi, tidak mengubah apa pun
-./install.sh --link                    # symlink ke repo, enak untuk mengedit
-./install.sh --no-packages             # mesin sudah lengkap
-./install.sh --no-apps                 # lewati aplikasi GUI opsional
-./install.sh --no-aur                  # lewati paket AUR
-./install.sh --no-system               # lewati langkah sudo
-./install.sh --yes                     # tanpa konfirmasi
+./install.sh --dry-run                 # simulate, change nothing
+./install.sh --link                    # symlink into the repo, handy for editing
+./install.sh --no-packages             # machine is already complete
+./install.sh --no-apps                 # skip optional GUI apps
+./install.sh --no-aur                  # skip optional AUR packages
+./install.sh --no-system               # skip the sudo steps
+./install.sh --yes                     # no confirmations
 ```
 
-Jejak kompatibilitas lama: direktori `~/.local/state/rice/` masih
-dipakai `palette-generate` untuk menyimpan token palet, dan tema SDDM
-tetap bernama `rice` — keduanya hanya nama path/file historis.
-Paket shell Rice tidak lagi diinstal dan tidak lagi dibaca rice ini.
+The last desktop shell used by this rice is not installed and no longer
+read; legacy state directories were renamed to the neutral `rice` name
+(`~/.local/state/rice/`, `~/.config/rice/`).
 
-### Setelah installer selesai
+### After the installer finishes
 
-1. Logout lalu login ulang (atau reboot) supaya grup `rice-greeter` dan
-   service user aktif.
-2. Taruh gambar di `~/Pictures/Wallpaper/` kalau ingin wallpaper sendiri.
-3. Ganti wallpaper kapan saja:
+1. Log out and back in (or reboot) so the `rice-greeter` group and user
+   services take effect.
+2. Put images in `~/Pictures/Wallpaper/` for your own wallpapers.
+3. Change wallpaper any time:
 
    ```bash
    wallpaper-rotate --next
    wallpaper-picker
    ```
 
-4. Kalau ada yang aneh:
+4. Something looks off:
 
    ```bash
    rice-doctor
    ```
 
-Tes layar login tanpa reboot:
+Test the login screen without rebooting:
 
 ```bash
 timeout 8 sddm-greeter --test-mode --theme /var/lib/rice-greeter/themes/rice
@@ -191,63 +194,65 @@ timeout 8 sddm-greeter --test-mode --theme /var/lib/rice-greeter/themes/rice
 
 ---
 
-## Cara kerja warna
+## How the colors work
 
 ```
   ~/Pictures/Wallpaper/*
           │
           │  palette-generate (matugen, scheme-content)
           ▼
-  ~/.local/state/rice/theme-tokens.json     Material 3 lengkap (dark+light)
+  ~/.local/state/rice/theme-tokens.json     full Material 3 (dark+light)
           │
-          ├──► ~/.config/rice/palettes/Wallpaper.json   16 role (kompatibilitas)
+          ├──► ~/.config/rice/palettes/Wallpaper.json   16 roles (compatibility)
           │
-          └──► matugen merender semua template
+          └──► matugen renders every template
                     ├── GTK 3/4 · Qt5/6 · niri · Waybar · DECK
                     ├── swaync · fuzzel · btop · swaylock · Vesktop
                     └── SDDM (via sddm-theme-sync: blur + theme.conf)
 ```
 
-`$HOME` biasanya bermode `700`, jadi user `sddm` tidak bisa membacanya.
-Karena itu background login di-*bake* ke `/var/lib/rice-greeter/`
-(world-readable), bukan dibaca langsung dari home user.
+`$HOME` is usually mode `700`, so the `sddm` user cannot read it. The
+login background is therefore *baked* into `/var/lib/rice-greeter/`
+(world-readable) instead of being read from the user home.
 
-Terminal sengaja tidak ikut dalam diagram ini: Alacritty memakai tema
-statis Gruvbox (`themes/gruvbox.toml`) yang tidak dirender matugen.
+The terminal is deliberately not in this diagram: Alacritty uses a
+static Gruvbox theme (`themes/gruvbox.toml`) that matugen does not render.
 
 ---
 
-## Struktur repo
+## Repo structure
 
 ```
 .
-├── install.sh                    # instalasi otomatis penuh
-├── uninstall.sh                  # copot file rice (paket tidak dihapus)
-├── bootstrap.sh                  # pasang file $HOME atau setup sistem
+├── install.sh                    # full automatic installation
+├── uninstall.sh                  # remove rice files (packages are kept)
+├── bootstrap.sh                  # copy $HOME files or run system setup
 ├── packages/
-│   ├── rice.txt                  # paket inti
-│   ├── apps.txt                  # aplikasi GUI opsional
-│   ├── aur.txt                   # aplikasi AUR opsional
+│   ├── rice.txt                  # core packages
+│   ├── apps.txt                  # optional GUI apps
+│   ├── aur.txt                   # optional AUR apps
 │   └── install-packages.sh
 ├── system/
-│   └── setup-system.sh           # grup, SDDM, service, fish (sudo)
+│   └── setup-system.sh           # group, SDDM, services, fish (sudo)
 ├── home/
 │   ├── .config/                  # niri, Waybar, matugen, Alacritty, fuzzel,
-│   │                             # swaync, deck, swaylock, GTK, Qt, fish, fastfetch, systemd user
-│   ├── .local/bin/               # skrip runtime rice (termasuk wrapper DECK)
+│   │                             # swaync, deck, swaylock, GTK, Qt, fish, fastfetch, user systemd
+│   ├── .local/bin/               # rice runtime scripts (incl. the DECK wrapper)
 │   └── .local/share/
-│       ├── rice/                 # aplikasi DECK (dashboard.py)
-│       └── rice-greeter/     # tema SDDM + font + OFL
+│       ├── rice/                 # DECK app (dashboard.py)
+│       └── rice-greeter/         # SDDM theme + fonts + OFL
 ├── tests/
 │   ├── validate.sh
-│   └── fixtures/                 # output niri untuk tes layout
+│   └── fixtures/                 # niri output fixtures for layout tests
 ├── docs/
 │   ├── INSTALL.md
 │   ├── CONFIG.md
 │   ├── SDDM.md
 │   ├── TROUBLESHOOTING.md
 │   ├── OPTIONAL.md
+│   ├── id/                       # Indonesian translations of the docs above
 │   └── screenshots/
+├── README.id.md                  # Indonesian README
 ├── CHANGELOG.md
 ├── THIRD_PARTY_NOTICES.md
 └── LICENSE
@@ -255,74 +260,97 @@ statis Gruvbox (`themes/gruvbox.toml`) yang tidak dirender matugen.
 
 ---
 
-## Service systemd user
+## User systemd services
 
-Unit berikut di-enable installer di mesin baru. `swaybg` dan
-`rice-first-run` distart eksplisit dari `autostart.kdl` niri; Waybar dan
-swaync di-spawn langsung dari niri. 
+These units are enabled by the installer on a new machine. `swaybg` and
+`rice-first-run` are started explicitly from niri's `autostart.kdl`;
+Waybar and swaync are spawned directly by niri.
 
-| Unit | Fungsi |
+| Unit | Function |
 |---|---|
-| `swaybg.service` | daemon wallpaper |
-| `rice-first-run.service` | first-run + adaptasi layout monitor setiap login |
-| `wallpaper-rotate.timer` | rotasi wallpaper harian |
+| `swaybg.service` | wallpaper daemon |
+| `rice-first-run.service` | first-run + monitor layout adaptation at every login |
+| `wallpaper-rotate.timer` | daily wallpaper rotation |
 
-Waybar (bar), swaync (notifikasi), dan service lain yang dijalankan niri saat startup: `swayosd-server`,
-`polkit-gnome`, `swayidle`, dan `wl-paste` untuk cliphist.
+Waybar (bar), swaync (notifications), and other services started by niri
+at startup: `swayosd-server`, `polkit-gnome`, `swayidle`, and `wl-paste`
+for cliphist.
 
 ---
 
-## Keybind penting
+## Important keybinds
 
-| Keybind | Aksi |
+| Keybind | Action |
 |---|---|
 | `Mod+Ctrl+Return` | launcher (fuzzel) |
 | `Mod+Return` | terminal (Alacritty) |
-| `Mod+Shift+W` | pilih wallpaper |
-| `Mod+Ctrl+W` | wallpaper berikutnya |
-| `Mod+Shift+M` | mode hemat memori |
-| `Mod+Ctrl+M` | status memori |
+| `Mod+Shift+W` | wallpaper picker |
+| `Mod+Ctrl+W` | next wallpaper |
+| `Mod+Shift+M` | memory saver mode |
+| `Mod+Ctrl+M` | memory status |
 | `Mod+Alt+L` | lock screen |
-| `Mod+Alt+K` | menu perintah (rice-menu) |
-| `Mod+D` | DECK dashboard sesaat (`Esc` tutup, `1`–`6` aksi) |
+| `Mod+Alt+K` | command menu (rice-menu) |
+| `Mod+D` | DECK ephemeral dashboard (`Esc` closes, `1`–`6` actions) |
 | `Mod+B` | browser (firefox) |
-| `Mod+V` | riwayat clipboard |
+| `Mod+V` | clipboard history |
 
-Daftar lengkap ada di `home/.config/niri/cfg/keybinds.kdl`.
+The full list is in `home/.config/niri/cfg/keybinds.kdl`.
 
 ---
 
-## Dokumentasi
+## Documentation
 
-- [Instalasi dan pemasangan manual](docs/INSTALL.md)
-- [Konfigurasi, palet, service, dan layout monitor](docs/CONFIG.md)
-- [Model keamanan dan perawatan tema SDDM](docs/SDDM.md)
+- [Installation and manual setup](docs/INSTALL.md)
+- [Configuration, palette, services, and monitor layout](docs/CONFIG.md)
+- [SDDM theme security model and maintenance](docs/SDDM.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
-- [Aplikasi dan tool opsional](docs/OPTIONAL.md)
-- [Catatan perubahan](CHANGELOG.md)
+- [Optional apps and tools](docs/OPTIONAL.md)
+- [Indonesian documentation](docs/id/)
+- [Changelog](CHANGELOG.md)
 
 ---
 
-## Catatan
+## Contributing
 
-- Tool lama seperti `ns`, `nocatoo`, `noctoprevi`, `archpurge`, `fixwall`,
-  `rice-palette`, dan `rice-display-setup` tidak termasuk rice ini
-  (palet kini dari `palette-generate`/matugen). Kalau masih dipakai, pasang
-  dan rawat terpisah — lihat [docs/OPTIONAL.md](docs/OPTIONAL.md).
-- Wallpaper berganti otomatis tiap hari pukul 07:00 lewat
-  `wallpaper-rotate.timer`; matikan timer itu bila ingin wallpaper tetap.
-- `systemd-oomd` di-enable installer sebagai pagar OOM. Preset CachyOS
-  adalah `disabled`, jadi jangan diasumsikan aktif hanya karena memakai
-  CachyOS — terutama penting di RAM 8 GB.
-- Diuji pada niri 26.04, Waybar 0.16, matugen 4.2, SDDM 0.21, dan fish 4.9 di CachyOS.
-  `./install.sh` tetap menjalankan `niri validate` dan pemeriksaan
-  config lain supaya ketahuan kalau versi baru berubah.
+Issues and pull requests are welcome. The workflow is the same one used
+for local changes:
+
+1. Edit files under `home/` in the repo (and on your live system via
+   `bootstrap.sh --copy`, or just test from the repo copies).
+2. Run `./tests/validate.sh` — it must stay green. It checks shell
+   syntax, ShellCheck, config parsing, the DECK Python compile, and that
+   no legacy names creep back into active code/config.
+3. Keep the English and Indonesian docs (`README.md`/`README.id.md`,
+   `docs/*.md`/`docs/id/*.md`) in sync when you change either.
+4. Commit with a clear message; bump `CHANGELOG.md` for user-visible
+   changes.
+
+Code comments are mixed English/Indonesian historically; new comments in
+English are preferred.
 
 ---
 
-## Lisensi
+## Notes
 
-Kode dan konfigurasi repo ini: MIT — lihat [LICENSE](LICENSE).
+- Legacy tools such as `ns`, `nocatoo`, `noctoprevi`, `archpurge`,
+  `fixwall`, the old palette helper, and `rice-display-setup` are not
+  part of this rice (the palette now comes from `palette-generate` /
+  matugen). If you still use them, install and maintain them separately —
+  see [docs/OPTIONAL.md](docs/OPTIONAL.md).
+- The wallpaper rotates automatically every day at 07:00 via
+  `wallpaper-rotate.timer`; disable that timer if you want a fixed wallpaper.
+- `systemd-oomd` is enabled by the installer as an OOM guardrail. The
+  CachyOS preset is `disabled`, so do not assume it is active just because
+  you run CachyOS — especially important on 8 GB RAM.
+- Tested on niri 26.04, Waybar 0.16, matugen 4.2, SDDM 0.21, and fish 4.9
+  on CachyOS. `./install.sh` still runs `niri validate` and other config
+  checks so version changes are caught early.
 
-Plugin pihak ketiga, font DotGothic16, dan komponen lain punya lisensi
-masing-masing. Lihat [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+---
+
+## License
+
+Code and configuration in this repo: MIT — see [LICENSE](LICENSE).
+
+Third-party plugins, the DotGothic16 font, and other components carry
+their own licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

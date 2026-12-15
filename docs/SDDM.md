@@ -1,44 +1,44 @@
-# Tema SDDM
+# SDDM theme
 
-Rice ini memakai tema SDDM kustom bernama **rice**. Tema mengikuti palet
-wallpaper aktif, tetapi kode QML-nya sengaja dipisahkan dari data yang boleh
-ditulis user. Dokumen ini menjelaskan model keamanannya, cara kerja sinkron,
-dan cara merawatnya.
+This rice uses a custom SDDM theme named **rice**. The theme follows the
+active wallpaper palette, but its QML code is deliberately separated from
+the data a user may write. This document explains the security model, how
+syncing works, and how to maintain it.
 
-> **Status mesin pengembangan:** dokumen ini menjelaskan model yang
-> dipasang installer di mesin baru. Mesin tempat repo ini dikembangkan
-> masih memakai model lama — folder tema dimiliki user `fichela` dan
-> `sddm-theme-sync` versi lama menyalin seluruh tema. Migrasi ke model
-> root-owned + grup menunggu pembahasan stabilitas terpisah.
-
----
-
-## 1. Model keamanan
-
-Greeter SDDM berjalan sebagai user `sddm` dan menampilkan layar login. Kalau
-user biasa bisa menulis ke `Main.qml` atau file QML lain, user itu bisa
-menyisipkan kode yang berjalan di dalam greeter — cukup untuk menangkap sandi
-user lain. Karena itu:
-
-- **Kode tema root-owned.** `Main.qml`, `metadata.desktop`, font, dan lisensi
-  hanya bisa diubah lewat `sudo` (`./system/setup-system.sh`).
-- **Hanya data tampilan yang group-writable.** `wallpaper.jpg` dan
-  `theme.conf` dimiliki `root:rice-greeter` dengan mode `0664`. User yang
-  masuk grup `rice-greeter` bisa memperbarui warna dan background tanpa
-  sudo, tetapi tidak bisa mengubah kode.
-- **Background di-*bake*.** `$HOME` biasanya `0700`, sehingga user `sddm`
-  tidak bisa membacanya. `sddm-theme-sync` menulis hasil blur ke
-  `/var/lib/rice-greeter/themes/rice/wallpaper.jpg`, bukan menunjuk ke
-  file di home user.
-- **Tidak ada sudo di skrip sinkron.** `sddm-theme-sync` hanya menulis dua
-  file yang memang sudah group-writable. Kalau izinnya salah, skrip gagal
-  dengan pesan yang jelas, bukan menaikkan hak akses.
+> **Development machine status:** the root-owned + group model described
+> here is live on the development machine as well (deployed to
+> `/var/lib/rice-greeter/themes/rice`, `Current=rice`). The old deployed
+> theme was left in place as a rollback while the new group membership
+> becomes active at next login.
 
 ---
 
-## 2. Lokasi dan permission
+## 1. Security model
 
-| Path | Owner | Mode | Bisa diubah |
+The SDDM greeter runs as the `sddm` user and shows the login screen. If a
+regular user could write to `Main.qml` or other QML files, that user could
+inject code running inside the greeter — enough to capture other users'
+passwords. Therefore:
+
+- **Theme code is root-owned.** `Main.qml`, `metadata.desktop`, fonts, and
+  the license can only be changed via `sudo` (`./system/setup-system.sh`).
+- **Only display data is group-writable.** `wallpaper.jpg` and
+  `theme.conf` are owned by `root:rice-greeter` with mode `0664`. Members
+  of the `rice-greeter` group can update colors and background without
+  sudo, but cannot change code.
+- **The background is baked in.** `$HOME` is usually `0700`, so the `sddm`
+  user cannot read it. `sddm-theme-sync` writes the blurred result to
+  `/var/lib/rice-greeter/themes/rice/wallpaper.jpg` instead of pointing at
+  a file in the user home.
+- **No sudo in the sync script.** `sddm-theme-sync` only writes two files
+  that are already group-writable. If permissions are wrong, the script
+  fails with a clear message instead of escalating privileges.
+
+---
+
+## 2. Locations and permissions
+
+| Path | Owner | Mode | Writable by |
 |---|---|---|---|
 | `/var/lib/rice-greeter/` | `root:root` | `0755` | sudo |
 | `/var/lib/rice-greeter/themes/` | `root:root` | `0755` | sudo |
@@ -47,11 +47,11 @@ user lain. Karena itu:
 | `.../themes/rice/metadata.desktop` | `root:root` | `0644` | sudo |
 | `.../themes/rice/DotGothic16-Regular.ttf` | `root:root` | `0644` | sudo |
 | `.../themes/rice/OFL.txt` | `root:root` | `0644` | sudo |
-| `.../themes/rice/wallpaper.jpg` | `root:rice-greeter` | `0664` | grup |
-| `.../themes/rice/theme.conf` | `root:rice-greeter` | `0664` | grup |
+| `.../themes/rice/wallpaper.jpg` | `root:rice-greeter` | `0664` | group |
+| `.../themes/rice/theme.conf` | `root:rice-greeter` | `0664` | group |
 | `/etc/sddm.conf.d/20-theme.conf` | `root:root` | `0644` | sudo |
 
-Cek hasilnya:
+Check the result:
 
 ```bash
 stat -c '%U:%G %a %n' \
@@ -60,7 +60,7 @@ stat -c '%U:%G %a %n' \
   /var/lib/rice-greeter/themes/rice/theme.conf
 ```
 
-Hasil yang benar:
+Correct result:
 
 ```
 root:root             644 .../Main.qml
@@ -70,49 +70,49 @@ root:rice-greeter 664 .../theme.conf
 
 ---
 
-## 3. Grup `rice-greeter`
+## 3. The `rice-greeter` group
 
-`setup-system.sh` membuat grup sistem `rice-greeter` dan menambahkan user
-yang menjalankan installer ke grup itu.
+`setup-system.sh` creates the `rice-greeter` system group and adds the
+user running the installer to it.
 
 ```bash
 getent group rice-greeter
 id -nG "$USER" | tr ' ' '\n' | grep -x rice-greeter
 ```
 
-Keanggotaan grup baru aktif setelah **login ulang**. Karena itu
-`setup-system.sh` menjalankan sinkron pertama dengan:
+Group membership only becomes active after **re-login**. That is why
+`setup-system.sh` runs the first sync with:
 
 ```bash
 sudo -u "$USER" -g rice-greeter sddm-theme-sync
 ```
 
-Dengan cara ini background dan warna langsung terpasang tanpa menunggu
-reboot. Setelah login berikutnya, `rice-first-run.service` menjalankan
-`sddm-theme-sync` sebagai user biasa.
+This installs the background and colors immediately without waiting for a
+reboot. After the next login, `rice-first-run.service` runs
+`sddm-theme-sync` as the regular user.
 
 ---
 
-## 4. Alur sinkron
+## 4. Sync flow
 
 ```
-wallpaper aktif
+active wallpaper
       │
       │  wallpaper-rotate
       ▼
-rice-palette
+palette-generate
       │  ~/.local/state/rice/theme-tokens.json
       ▼
 sddm-theme-sync
-      ├── wallpaper.jpg   blur 1920x1080 + dim
-      └── theme.conf      warna dari token Material 3 (mode dark)
+      ├── wallpaper.jpg   1920x1080 blur + dim
+      └── theme.conf      colors from Material 3 tokens (dark mode)
 ```
 
-- `wallpaper-rotate` memanggil `rice-palette`, lalu `sddm-theme-sync`
-  setiap kali wallpaper berubah.
-- `rice-first-run.service` memanggil `sddm-theme-sync` setiap login, jadi
-  layar login selalu mengikuti wallpaper terakhir.
-- `theme.conf` diambil dari `theme-tokens.json`:
+- `wallpaper-rotate` calls `palette-generate`, then `sddm-theme-sync`
+  every time the wallpaper changes.
+- `rice-first-run.service` calls `sddm-theme-sync` at every login, so the
+  login screen always follows the latest wallpaper.
+- `theme.conf` is derived from `theme-tokens.json`:
 
   ```toml
   [General]
@@ -130,32 +130,32 @@ sddm-theme-sync
   fontFamily=MesloLGS Nerd Font Mono
   ```
 
-- `Main.qml` membaca nilai itu lewat objek `config` dan punya fallback kalau
-  file konfigurasi belum ada.
-- `sddm-theme-sync` menulis dengan `cat > file`, bukan `mv` atau `sed -i`,
-  supaya inode, owner, dan mode group-writable tidak berubah.
+- `Main.qml` reads those values through the `config` object and has
+  fallbacks when the config file does not exist yet.
+- `sddm-theme-sync` writes with `cat > file`, not `mv` or `sed -i`, so the
+  inode, owner, and group-writable mode never change.
 
-Sinkron manual:
+Manual sync:
 
 ```bash
 sddm-theme-sync
 ```
 
-Kalau gagal karena izin:
+If it fails on permissions:
 
 ```bash
-# pastikan grup aktif di sesi ini
+# make sure the group is active in this session
 id -nG | tr ' ' '\n' | grep -x rice-greeter
 
-# kalau belum, logout-login, atau jalankan ulang setup sistem
+# if not, log out and back in, or rerun the system setup
 ./system/setup-system.sh
 ```
 
 ---
 
-## 5. Memasang atau memperbarui kode tema
+## 5. Installing or updating theme code
 
-Kode tema ada di repo:
+Theme code lives in the repo:
 
 ```
 home/.local/share/rice-greeter/theme/
@@ -167,37 +167,37 @@ home/.local/share/rice-greeter/theme/
 └── OFL.txt
 ```
 
-Setelah mengedit QML atau metadata:
+After editing QML or metadata:
 
 ```bash
 ./system/setup-system.sh
 ```
 
-Skrip itu:
+The script:
 
-1. menyalin ulang kode tema sebagai `root:root 0644`;
-2. mempertahankan/memperbaiki `wallpaper.jpg` dan `theme.conf` sebagai
+1. re-copies the theme code as `root:root 0644`;
+2. preserves/fixes `wallpaper.jpg` and `theme.conf` as
    `root:rice-greeter 0664`;
-3. menulis `/etc/sddm.conf.d/20-theme.conf`;
-4. menjalankan sinkron pertama.
+3. writes `/etc/sddm.conf.d/20-theme.conf`;
+4. runs the first sync.
 
-Jangan menyalin file tema langsung ke `/var/lib` dengan `cp` biasa. Itu bisa
-mengubah owner/mode dan membuat sinkron berikutnya gagal.
+Never copy theme files into `/var/lib` with a plain `cp` — that can change
+owner/mode and break the next sync.
 
 ---
 
-## 6. Uji layar login tanpa reboot
+## 6. Test the login screen without rebooting
 
 ```bash
 timeout 8 sddm-greeter --test-mode \
   --theme /var/lib/rice-greeter/themes/rice
 ```
 
-Yang diuji: QML bisa dimuat, font ditemukan, background terbaca, dan warna
-`theme.conf` terpakai. Untuk melihat tema yang benar-benar dipakai SDDM,
-logout atau reboot.
+This tests that the QML loads, the font is found, the background is
+readable, and the `theme.conf` colors apply. To see the theme SDDM
+actually uses, log out or reboot.
 
-Cek konfigurasi SDDM:
+Check the SDDM configuration:
 
 ```bash
 cat /etc/sddm.conf.d/20-theme.conf
@@ -209,24 +209,24 @@ journalctl -u sddm.service -b --no-pager | tail -50
 
 ## 7. Troubleshooting
 
-| Gejala | Penyebab umum | Perbaikan |
+| Symptom | Common cause | Fix |
 |---|---|---|
-| Layar login masih tema default | `20-theme.conf` tidak terbaca, SDDM tidak memakai `ThemeDir` yang benar | cek isi file, jalankan `systemctl restart sddm` dari TTY |
-| Layar login hitam / QML error | `Main.qml` rusak atau dependency Qt kurang | cek `journalctl -u sddm`, pulihkan QML dari repo, jalankan `setup-system.sh` |
-| Background tidak berubah | `wallpaper.current` kosong, `magick` tidak ada, atau izin tulis salah | jalankan `wallpaper-rotate --next`, cek `stat`, jalankan `sddm-theme-sync` |
-| `sddm-theme-sync: tidak punya izin tulis` | user belum masuk grup atau grup belum aktif | logout-login, atau jalankan `./system/setup-system.sh` |
-| Warna login tidak cocok dengan desktop | `theme-tokens.json` belum diperbarui | jalankan `rice-palette`, lalu `sddm-theme-sync` |
-| Login gagal setelah ganti tema | sesi niri tidak terdaftar | cek `/usr/share/wayland-sessions/`, pilih sesi niri di greeter |
-| DM lain bentrok | `gdm`/`lightdm`/`ly` masih enabled | `sudo systemctl disable --now <dm>` lalu enable `sddm` |
+| Login screen still uses the default theme | `20-theme.conf` not read, SDDM not using the right `ThemeDir` | check the file contents, run `systemctl restart sddm` from a TTY |
+| Black login screen / QML error | broken `Main.qml` or missing Qt dependency | check `journalctl -u sddm`, restore the QML from the repo, run `setup-system.sh` |
+| Background does not change | empty `wallpaper.current`, missing `magick`, or wrong write permission | run `wallpaper-rotate --next`, check `stat`, run `sddm-theme-sync` |
+| `sddm-theme-sync: no write permission` | user not in the group or group not active yet | log out and back in, or run `./system/setup-system.sh` |
+| Login colors do not match the desktop | `theme-tokens.json` not refreshed | run `palette-generate`, then `sddm-theme-sync` |
+| Login fails after a theme change | niri session not registered | check `/usr/share/wayland-sessions/`, select the niri session in the greeter |
+| Another DM conflicts | `gdm`/`lightdm`/`ly` still enabled | `sudo systemctl disable --now <dm>` then enable `sddm` |
 
-Kalau perlu kembali ke tema bawaan sementara:
+To temporarily return to the stock theme:
 
 ```bash
 sudo rm -f /etc/sddm.conf.d/20-theme.conf
 sudo systemctl restart sddm
 ```
 
-Tema kustom tetap ada di `/var/lib/rice-greeter`; pasang lagi dengan
+The custom theme stays in `/var/lib/rice-greeter`; reinstall it with
 `./system/setup-system.sh`.
 
 ---
@@ -237,13 +237,13 @@ Tema kustom tetap ada di `/var/lib/rice-greeter`; pasang lagi dengan
 ./uninstall.sh
 ```
 
-Bagian sistem akan menghapus:
+The system part removes:
 
 - `/etc/sddm.conf.d/20-theme.conf`;
 - `/var/lib/rice-greeter`;
-- user dari grup `rice-greeter` (grup dihapus kalau kosong).
+- the user from the `rice-greeter` group (the group is deleted if empty).
 
-Untuk mempertahankan tema dan hanya mencopot file `$HOME`:
+To keep the theme and only remove the `$HOME` files:
 
 ```bash
 ./uninstall.sh --keep-system
@@ -251,9 +251,9 @@ Untuk mempertahankan tema dan hanya mencopot file `$HOME`:
 
 ---
 
-## 9. Kenapa tidak memakai `greetd` + `rice-greeter`?
+## 9. Why not `greetd` + `rice-greeter`?
 
-`greetd` adalah display manager lain. Menggantinya berarti mengganti seluruh
-alur login, unit systemd, dan konfigurasi PAM — di luar cakupan rice ini.
-Tema SDDM yang ada sudah memenuhi kebutuhan: mengikuti palet, aman dari
-modifikasi user, dan tidak butuh layanan tambahan.
+`greetd` is another display manager. Switching to it means replacing the
+whole login flow, systemd units, and PAM configuration — out of scope for
+this rice. The existing SDDM theme already meets the needs: it follows the
+palette, is safe from user modification, and needs no extra services.

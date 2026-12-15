@@ -1,105 +1,102 @@
-# Konfigurasi
+# Configuration
 
-Dokumen ini menjelaskan bagaimana config repo ini bekerja, file mana yang
-menjadi sumber kebenaran, dan cara mengubahnya tanpa merusak alur palet.
+This document explains how the repo's config works, which files are the
+source of truth, and how to change them without breaking the palette flow.
 
 ---
 
-## 1. Peta file
+## 1. File map
 
-| Path | Isi |
+| Path | Contents |
 |---|---|
-| `home/.config/niri/config.kdl` | config utama niri; meng-include `cfg/*.kdl` |
-| `home/.config/niri/cfg/keybinds.kdl` | semua keybind |
-| `home/.config/niri/cfg/display.kdl` | override monitor manual (default kosong) |
-| `home/.config/niri/cfg/autostart.kdl` | startup aplikasi dan `graphical-session.target` |
-| `home/.config/niri/rice.kdl` | warna niri yang dirender matugen |
-| `home/.config/waybar/config.jsonc` + `style.css` | bar Waybar |
-| `home/.config/deck/style.css` (+ `colors.css` hasil render) | DECK |
-| `home/.local/share/rice/dashboard.py` | aplikasi DECK (GTK4, dipanggil wrapper `dashboard`) |
-| `home/.config/matugen/config.toml` (+ `config-light.toml`) | daftar template palet |
-| `home/.config/matugen/templates/*` | template warna (input matugen) |
-| `home/.config/rice/palettes/Wallpaper.json` | palet 16-role hasil generate (runtime) |
-| `home/.local/state/rice/theme-tokens.json` | token Material lengkap untuk SDDM |
-| `home/.local/state/wallpaper.current` | path wallpaper aktif |
-| `home/.config/systemd/user/*.service` | service user rice |
-| `home/.config/swayidle/config` | idle dan lock |
-| `home/.local/bin/*` | skrip runtime rice |
+| `home/.config/niri/config.kdl` | main niri config; includes `cfg/*.kdl` |
+| `home/.config/niri/cfg/keybinds.kdl` | all keybinds |
+| `home/.config/niri/cfg/display.kdl` | manual monitor overrides (empty by default) |
+| `home/.config/niri/cfg/autostart.kdl` | app startup and `graphical-session.target` |
+| `home/.config/niri/rice.kdl` | niri colors rendered by matugen |
+| `home/.config/waybar/config.jsonc` + `style.css` | the Waybar bar |
+| `home/.config/deck/style.css` (+ rendered `colors.css`) | DECK |
+| `home/.local/share/rice/dashboard.py` | the DECK app (GTK4, called by the `dashboard` wrapper) |
+| `home/.config/matugen/config.toml` (+ `config-light.toml`) | palette template registry |
+| `home/.config/matugen/templates/*` | color templates (matugen inputs) |
+| `home/.config/rice/palettes/Wallpaper.json` | generated 16-role palette (runtime) |
+| `home/.local/state/rice/theme-tokens.json` | full Material tokens for SDDM |
+| `home/.local/state/wallpaper.current` | active wallpaper path |
+| `home/.config/systemd/user/*.service` | rice user services |
+| `home/.config/swayidle/config` | idle and lock |
+| `home/.local/bin/*` | rice runtime scripts |
 
-File runtime (`palettes/`, `state/`, `wallpaper.current`, `lock-current.jpg`)
-tidak disimpan di repo. File itu dibuat oleh `rice-first-run` atau
-`palette-generate`.
+Runtime files (`palettes/`, `state/`, `wallpaper.current`,
+`lock-current.jpg`) are not stored in the repo. They are created by
+`rice-first-run` or `palette-generate`.
 
 ---
 
-## 2. Bar & palet: config dan runtime
+## 2. Bar & palette: config and runtime
 
-Bar memakai Waybar: config deklaratif di `~/.config/waybar/config.jsonc` +
-`style.css`, dengan warna dari `colors.css` hasil render matugen. Tidak ada
-lapisan state GUI yang menimpa config. Kalau tampilan bar tidak berubah
-setelah ganti wallpaper:
+The bar uses Waybar: declarative config in
+`~/.config/waybar/config.jsonc` + `style.css`, with colors from the
+matugen-rendered `colors.css`. No GUI state layer overrides the config.
+If the bar looks unchanged after a wallpaper switch:
 
 ```bash
 palette-generate
 pkill -SIGUSR2 waybar
 ```
 
-Token palet runtime tetap disimpan di `~/.local/state/rice/`
-(`theme-tokens.json`, `tokens-dark.txt`, `tokens-light.txt`) demi
-kompatibilitas konsumen lama (`sddm-theme-sync`, fastfetch,
-`wallpaper-rotate`) — nama direktorinya historis, isinya murni data token.
-Palet 16-role `~/.config/rice/palettes/Wallpaper.json` juga tetap
-ditulis generator dengan format yang sama.
+Runtime palette tokens live in `~/.local/state/rice/`
+(`theme-tokens.json`, `tokens-dark.txt`, `tokens-light.txt`) for their
+consumers (`sddm-theme-sync`, `wallpaper-rotate`). The 16-role palette
+`~/.config/rice/palettes/Wallpaper.json` is also still written by the
+generator in the same format.
 
-**DECK** (`Mod+D`) adalah dashboard sesaat GTK4 di
-`~/.local/share/rice/dashboard.py` (dipanggil wrapper
-`~/.local/bin/dashboard`). Datanya dari script yang sama dengan bar
-(playerctl, cache cuaca/updates, `swaync-client` one-shot, nmcli,
-bluetoothctl, `/proc`, `/sys`) dan warnanya dari
-`~/.config/deck/colors.css` hasil render matugen. Prosesnya mati
-total saat ditutup — tidak ada daemon atau polling saat tertutup.
+**DECK** (`Mod+D`) is an ephemeral GTK4 dashboard at
+`~/.local/share/rice/dashboard.py` (called by the
+`~/.local/bin/dashboard` wrapper). Its data comes from the same scripts
+as the bar (playerctl, weather/updates caches, one-shot `swaync-client`,
+nmcli, bluetoothctl, `/proc`, `/sys`) and its colors from the
+matugen-rendered `~/.config/deck/colors.css`. The process exits
+completely when closed — no daemon, no polling while closed.
 
-**Layout bar (48px).** Bar datar setinggi 48px dengan `spacing` 10:
-workspaces angka (pill primary hanya pada yang fokus), sysinfo
-CPU/RAM satu pill, mpris maks 16 karakter dan sembunyi saat berhenti,
-backlight ikon-only (persen di tooltip), dan cluster tray permanen
-berbentuk pill di ujung kanan (Bluetooth, nightlight, caffeine, ikon
-tray selalu terlihat — bukan drawer hover). Selector grup di Waybar
-0.16 memakai nama grupnya saja (`#tray-drawer`, `#info`); awalan
-`#group-` tidak cocok dengan node widget dan membuat style grup
-tidak terapply sama sekali.
+**Bar layout (48px).** A flat 48px bar with `spacing` 10: numbered
+workspaces (primary pill on the focused one only), CPU/RAM sysinfo in
+one pill, mpris capped at 16 characters and hidden when stopped,
+icon-only backlight (percentage in the tooltip), and a permanent pill
+tray cluster at the right edge (Bluetooth, nightlight, caffeine, tray
+icons always visible — not a hover drawer). Group selectors in Waybar
+0.16 use the bare group name (`#tray-drawer`, `#info`); a `#group-`
+prefix does not match the widget node and silently disables group styles.
 
 ---
 
-## 3. Alur palet
+## 3. Palette flow
 
-`palette-generate` adalah satu-satunya tempat yang boleh menurunkan warna:
+`palette-generate` is the only place allowed to derive colors:
 
 ```
 wallpaper
    │  matugen image <image> --type scheme-content --mode dark/light --source-color-index 0
    ▼
-~/.local/state/rice/theme-tokens.json     token lengkap (dark+light)
+~/.local/state/rice/theme-tokens.json     full tokens (dark+light)
    │
-   ├──► ~/.config/rice/palettes/Wallpaper.json   16 role + terminal
+   ├──► ~/.config/rice/palettes/Wallpaper.json   16 roles + terminal
    │
-   └──► matugen merender semua template di ~/.config/matugen/config.toml
+   └──► matugen renders every template in ~/.config/matugen/config.toml
              ├── GTK 3/4
              ├── Qt5ct/Qt6ct
              ├── DECK (colors.css)
              ├── niri (rice.kdl)
              ├── Waybar (colors.css)
-             ├── swaync (notifikasi)
+             ├── swaync (notifications)
              ├── fuzzel
              ├── btop
              ├── swaylock
-             └── Vesktop (kalau ada)
+             └── Vesktop (if present)
 ```
 
-Template input matugen ada di `~/.config/matugen/templates/` dan
-didaftarkan di `~/.config/matugen/config.toml` sebagai
-`[templates.<nama>]` dengan `input_path`/`output_path` (opsional
-`post_hook`). Contoh:
+Matugen template inputs live in `~/.config/matugen/templates/` and are
+registered in `~/.config/matugen/config.toml` as `[templates.<name>]`
+with `input_path`/`output_path` (optional `post_hook`). Example:
 
 ```toml
 [templates.btop]
@@ -107,67 +104,67 @@ input_path = "./templates/btop.theme.tpl"
 output_path = "~/.config/btop/themes/rice.theme"
 ```
 
-Kalau menambah template baru:
+To add a template:
 
-1. Buat file input `.tpl` di `~/.config/matugen/templates/`.
-   Variabel warna: `{{colors.<role>.default.hex}}` (dan format lain seperti
-   `hex_stripped`, `hex_alpha`).
-2. Daftarkan di `config.toml` dengan `input_path` dan `output_path`.
-3. Jalankan `palette-generate`.
-4. Cek hasilnya; kalau gagal, jalankan matugen tanpa `--quiet` untuk
-   melihat error template.
+1. Create the `.tpl` input file in `~/.config/matugen/templates/`.
+   Color variables: `{{colors.<role>.default.hex}}` (and other formats
+   such as `hex_stripped`, `hex_alpha`).
+2. Register it in `config.toml` with `input_path` and `output_path`.
+3. Run `palette-generate`.
+4. Check the output; on failure, run matugen without `--quiet` to see
+   the template error.
 
-Jangan menaruh warna statis di config app karena akan menimpa hasil
-template. Pengecualian yang disengaja: Alacritty memakai tema statis
-Gruvbox (`themes/gruvbox.toml`) dan tidak dirender matugen — entri
-template Alacritty di `config.toml` matugen dinonaktifkan (dikomentari).
+Do not hardcode static colors into app configs — they would override
+template output. Deliberate exception: Alacritty uses a static Gruvbox
+theme (`themes/gruvbox.toml`) and is not rendered by matugen — its
+template entry in the matugen `config.toml` has been removed.
 
-### Warna terminal
+### Terminal colors
 
-Terminal **tidak** mengikuti palet wallpaper: Alacritty memakai tema
-statis Gruvbox (`themes/gruvbox.toml`) agar kontrasnya stabil di semua
-wallpaper. Swatch fastfetch (`fastfetch-palette`) juga statis Gruvbox
-mengikuti terminal, bukan token matugen. Kunci
-`terminal.normal`/`terminal.bright` di `Wallpaper.json` tetap ditulis
-generator sebagai data kompatibilitas, tetapi tidak dipakai config
-terminal mana pun saat ini.
+The terminal does **not** follow the wallpaper palette: Alacritty uses
+a static Gruvbox theme (`themes/gruvbox.toml`) so its contrast is stable
+on every wallpaper. The fastfetch swatches (`fastfetch-palette`) are
+static Gruvbox following the terminal, not matugen tokens. The
+`terminal.normal`/`terminal.bright` keys in `Wallpaper.json` are still
+written by the generator as compatibility data, but no terminal config
+currently uses them.
 
 ---
 
-## 4. Wallpaper dan lock screen
+## 4. Wallpaper and lock screen
 
-Wallpaper aktif disimpan sebagai path absolut di:
+The active wallpaper is stored as an absolute path in:
 
 ```
 ~/.local/state/wallpaper.current
 ```
 
-Perintah:
+Commands:
 
 ```bash
-wallpaper-rotate --next       # berikutnya
-wallpaper-rotate --prev       # sebelumnya
-wallpaper-rotate --random     # acak
-wallpaper-rotate --set PATH   # pilih file tertentu
-wallpaper-rotate --current    # cetak path aktif
-wallpaper-rotate --lock-only  # buat ulang lock-current.jpg saja
-wallpaper-picker              # pilih lewat fuzzel
+wallpaper-rotate --next       # next
+wallpaper-rotate --prev       # previous
+wallpaper-rotate --random     # random
+wallpaper-rotate --set PATH   # specific file
+wallpaper-rotate --current    # print active path
+wallpaper-rotate --lock-only  # rebuild lock-current.jpg only
+wallpaper-picker              # pick via fuzzel
 ```
 
-Saat wallpaper diganti, `wallpaper-rotate`:
+When the wallpaper changes, `wallpaper-rotate`:
 
-1. menulis `wallpaper.current`;
-2. restart `swaybg.service`;
-3. memanggil `palette-generate` (palet + template);
-4. memanggil `sddm-theme-sync` (background login);
-5. membuat `~/.local/share/wallpapers/lock-current.jpg` (blur + kartu);
-6. mengirim notifikasi.
+1. writes `wallpaper.current`;
+2. restarts `swaybg.service`;
+3. calls `palette-generate` (palette + templates);
+4. calls `sddm-theme-sync` (login background);
+5. creates `~/.local/share/wallpapers/lock-current.jpg` (blur + card);
+6. sends a notification.
 
-Gambar lock screen memakai warna dari palet aktif. `palette-generate` juga
-memastikan baris `image=` di `~/.config/swaylock/config` menunjuk ke gambar
-tersebut. Path tidak di-hardcode di repo.
+The lock-screen image uses the active palette. `palette-generate` also
+ensures the `image=` line in `~/.config/swaylock/config` points at that
+image. Paths are not hard-coded in the repo.
 
-Folder default: `~/Pictures/Wallpaper`. Bisa dioverride:
+Default folder: `~/Pictures/Wallpaper`. Override with:
 
 ```bash
 WALLPAPER_DIR=~/Gambar wallpaper-rotate --next
@@ -175,19 +172,18 @@ WALLPAPER_DIR=~/Gambar wallpaper-rotate --next
 
 ---
 
-## 5. Service systemd user
+## 5. User systemd services
 
-Unit ada di `home/.config/systemd/user/`:
+Units live in `home/.config/systemd/user/`:
 
-| Unit | Tipe | Fungsi |
+| Unit | Type | Function |
 |---|---|---|
 | `swaybg.service` | simple | wallpaper daemon |
-| `rice-first-run.service` | oneshot | first-run tiap login (wallpaper default, palet, SDDM, lock) |
-| `wallpaper-rotate.service` | oneshot | rotasi wallpaper |
-| `wallpaper-rotate.timer` | timer | jadwal harian 07:00 |
+| `rice-first-run.service` | oneshot | first-run at every login (default wallpaper, palette, SDDM, lock) |
+| `wallpaper-rotate.service` | oneshot | wallpaper rotation |
+| `wallpaper-rotate.timer` | timer | daily 07:00 schedule |
 
-`niri` meng-import environment Wayland lalu menyalakan
-`graphical-session.target`:
+`niri` imports the Wayland environment and starts the services:
 
 ```kdl
 spawn-sh-at-startup "systemctl --user import-environment WAYLAND_DISPLAY NIRI_SOCKET XDG_CURRENT_DESKTOP XDG_SESSION_TYPE; systemctl --user start swaybg.service rice-first-run.service"
@@ -195,108 +191,110 @@ spawn-sh-at-startup "sleep 2; exec waybar"
 spawn-at-startup "swaync"
 ```
 
-Service dengan `WantedBy=graphical-session.target` ikut naik. Waybar, OSD
-(`swayosd-server`), polkit agent, `swayidle`, dan clipboard watch tetap
-dijalankan lewat `spawn-at-startup`.
+Services with `WantedBy=graphical-session.target` come up with it.
+Waybar, the OSD (`swayosd-server`), the polkit agent, `swayidle`, and
+the clipboard watch keep running via `spawn-at-startup`.
 
-> **Status mesin pengembangan:** notifikasi memakai swaync (spawn dari
-> niri); swaybg dan
-> rice-first-run distart eksplisit dari `autostart.kdl`; timer aktif
-> dari unit.
+> **Development machine status:** notifications use swaync (spawned by
+> niri); swaybg and rice-first-run are started explicitly from
+> `autostart.kdl`; the timer is active from its unit.
 
-Perintah berguna:
+Useful commands:
 
 ```bash
 systemctl --user status swaybg.service
 systemctl --user restart swaybg.service
 systemctl --user list-timers wallpaper-rotate.timer
 journalctl --user -u rice-first-run.service -b
-pkill -SIGUSR2 waybar   # muat ulang style Waybar setelah ganti palet
+pkill -SIGUSR2 waybar   # reload Waybar style after a palette change
 ```
 
 ---
 
-## 6. Keybind
+## 6. Keybinds
 
-Semua keybind ada di `home/.config/niri/cfg/keybinds.kdl`. Script rice dipanggil
-dengan `spawn-sh` supaya `$HOME` diekspansi:
+All keybinds are in `home/.config/niri/cfg/keybinds.kdl`. Rice scripts
+are called with `spawn-sh` so `$HOME` expands:
 
 ```kdl
+Mod+D { spawn-sh "exec \"$HOME/.local/bin/dashboard\""; }
 ```
 
-Jangan memakai path absolut user di config niri.
+Never use absolute user paths in the niri config.
 
-Keybind yang perlu diingat:
+Keybinds worth remembering:
 
-| Keybind | Aksi |
+| Keybind | Action |
 |---|---|
 | `Mod+Ctrl+Return` | fuzzel |
 | `Mod+Return` | Alacritty |
 | `Mod+Shift+W` | wallpaper picker |
-| `Mod+Ctrl+W` | wallpaper berikutnya |
-| `Mod+Shift+M` | mem-mode hemat |
+| `Mod+Ctrl+W` | next wallpaper |
+| `Mod+Shift+M` | mem-mode saver |
 | `Mod+Ctrl+M` | mem-mode status |
 | `Mod+Alt+L` | lock |
 | `Mod+Alt+K` | rice-menu |
-| `Mod+D` | DECK (dashboard sesaat; `Esc` menutup, `1`–`6` aksi bawah) |
+| `Mod+D` | DECK (ephemeral dashboard; `Esc` closes, `1`–`6` bottom actions) |
 | `Mod+V` | clipboard history |
 | `Mod+Shift+Q` | wlogout |
 
 ---
 
-## 7. btop dan app lain
+## 7. btop and other apps
 
-`btop` memakai template `home/.config/matugen/templates/btop.theme.tpl` yang
-dirender ke `~/.config/btop/themes/rice.theme`. `btop.conf` hanya
-menunjuk `color_theme = "rice"`.
+`btop` uses the template `home/.config/matugen/templates/btop.theme.tpl`
+rendered to `~/.config/btop/themes/rice.theme`. `btop.conf` only points
+at `color_theme = "rice"`.
 
-App lain mengikuti pola yang sama: config app menyimpan path/opsi, warna
-berasal dari template. Kalau menambah app baru, buat template user dan daftarkan
-di `config.toml` matugen, jangan menyalin nilai hex ke config app.
+Other apps follow the same pattern: the app config stores paths/options,
+colors come from templates. To add an app, create a user template and
+register it in the matugen `config.toml` — do not copy hex values into
+app configs.
 
 ---
 
-## 8. Fish dan PATH
+## 8. Fish and PATH
 
 `home/.config/fish/config.fish`:
 
-- memuat config CachyOS **hanya kalau file itu ada**;
-- menambahkan `~/.local/bin` ke PATH;
-- menambahkan `~/.kilo/bin` hanya kalau folder itu ada.
+- loads the CachyOS config **only if that file exists**;
+- adds `~/.local/bin` to PATH;
+- adds `~/.kilo/bin` only if that folder exists.
 
-Tidak ada path user yang di-hardcode. Untuk menambah tool pribadi, tambahkan
-pengecekan folder seperti contoh di atas.
+No user paths are hard-coded. To add a personal tool, guard the folder
+check the same way as above.
 
 ---
 
-## 9. Mengedit dan memvalidasi
+## 9. Editing and validating
 
-Alur yang disarankan:
+Recommended flow:
 
 ```bash
 cd ~/.dotfiles
-# edit file di home/...
+# edit files under home/...
 ./tests/validate.sh
 git diff
 ```
 
-`tests/validate.sh` mengecek:
+`tests/validate.sh` checks:
 
-- sintaks semua skrip;
+- syntax of all scripts;
 - ShellCheck;
-- JSON dan TOML;
+- JSON and TOML;
 - `niri validate`;
-- parse config Waybar;
-- parse config matugen;
-- kompilasi `dashboard.py` (DECK);
-- tidak ada path user hardcoded;
-- tidak ada referensi tool lama;
-- executable bit;
-- keberadaan config Waybar & matugen;
-- dry-run installer.
+- Waybar config parsing;
+- matugen config parsing;
+- DECK `dashboard.py` compilation;
+- no hard-coded user paths;
+- no legacy tool references in active code/config;
+- executable bits;
+- Waybar & matugen config presence;
+- installer dry-run.
 
-Kalau mengedit config yang sedang dipakai, jalankan `bootstrap.sh --copy` lagi
-atau `--link` sejak awal. Untuk config niri, `niri msg action load-config-file`
-cukup dan niri juga memuat ulang otomatis saat file berubah. DECK tidak
-perlu reload: tutup lalu buka lagi (`Mod+D`). Shell Rice tidak lagi
-dipakai, jadi tidak ada perintah reload Rice.
+If you edit the config currently in use, run `bootstrap.sh --copy` again
+or use `--link` from the start. For niri config,
+`niri msg action load-config-file` is enough, and niri also reloads
+automatically when files change. DECK needs no reload: close and reopen
+it (`Mod+D`). The old desktop shell is no longer used, so there is no
+reload command for it.
