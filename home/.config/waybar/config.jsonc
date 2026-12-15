@@ -131,25 +131,17 @@
     },
     "tray": {
         "icon-size": 24,
-        "spacing": 16,
+        "spacing": 14,
         "show-passive-items": true
     },
     "group/tray-drawer": {
         "orientation": "horizontal",
-        "drawer": {
-            "transition-duration": 200
-        },
         "modules": [
-            "custom/expand",
             "bluetooth",
             "custom/nightlight",
             "custom/idle",
             "tray"
         ]
-    },
-    "custom/expand": {
-        "format": "",
-        "tooltip": false
     },
     "custom/sysinfo": {
         "exec": "waybar-sysinfo",

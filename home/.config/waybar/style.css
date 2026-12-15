@@ -68,7 +68,6 @@ window#waybar {
 
 /* glyph FA di Meslo berukuran optik ±65% dari font-size; di dalam
    drawer mereka harus sebanding dengan ikon tray 24px */
-#custom-expand,
 #bluetooth,
 #custom-nightlight,
 #custom-idle {
@@ -94,8 +93,7 @@ window#waybar {
 #custom-launcher:hover,
 #custom-wallpaper:hover,
 #custom-power:hover,
-#custom-notifications:hover,
-#group-tray-drawer:hover {
+#custom-notifications:hover {
     background: alpha(@primary_container, 0.85);
     color: @on_primary_container;
 }
@@ -178,7 +176,7 @@ window#waybar {
 #battery.critical { color: @error; }
 
 /* celah antar-cluster lebih lega: setelah grup info dan sebelum drawer */
-#group-info {
+#info {
     margin: 2px 12px 2px 2px;
 }
 
@@ -187,14 +185,14 @@ window#waybar {
 }
 
 /* grup: transparan, hanya wadah */
-#group-info {
+#info {
     background: transparent;
     border: none;
     padding: 0;
 }
 
-#group-info #custom-weather,
-#group-info #custom-updates {
+#info #custom-weather,
+#info #custom-updates {
     background: transparent;
     border: none;
     margin: 0;
@@ -202,24 +200,23 @@ window#waybar {
 }
 
 /* tray drawer: chevron di ujung kanan dengan ruang napas yang cukup */
-#group-tray-drawer {
-    background: transparent;
-    border: none;
+#tray-drawer {
+    background: alpha(@surface_variant, 0.35);
+    border: 1px solid alpha(@outline_variant, 0.5);
     border-radius: 12px;
     margin: 2px 2px;
-    padding: 8px 28px 8px 16px;
+    padding: 6px 14px;
     color: @on_surface_variant;
 }
 
-#group-tray-drawer #custom-expand,
-#group-tray-drawer #tray,
-#group-tray-drawer #bluetooth,
-#group-tray-drawer #custom-nightlight,
-#group-tray-drawer #custom-idle {
+#tray-drawer #tray,
+#tray-drawer #bluetooth,
+#tray-drawer #custom-nightlight,
+#tray-drawer #custom-idle {
     background: transparent;
     border: none;
     margin: 0;
-    padding: 0 18px;
+    padding: 0 10px;
 }
 
 #custom-idle.idle-paused { color: @primary; }
