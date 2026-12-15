@@ -187,11 +187,8 @@ tampil sebagai kotak di greeter, pasang font CJK:
 sudo pacman -S noto-fonts-cjk
 ```
 
-Setelah font berubah, restart service terkait:
-
-```bash
-systemctl --user restart noctalia.service
-```
+Font greeter dimuat ulang pada sesi login berikutnya. Tidak ada service
+Noctalia yang perlu di-restart — shell Noctalia tidak lagi dipakai rice ini.
 
 ---
 

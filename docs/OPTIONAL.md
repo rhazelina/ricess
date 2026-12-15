@@ -74,8 +74,9 @@ paru -S --needed vesktop spotify
 Catatan:
 
 - Paket AUR tidak ditinjau oleh Arch. Baca `PKGBUILD` sebelum memasang.
-- `vesktop` dipakai untuk integrasi Discord; template warnanya ada di
-  `~/.config/noctalia/templates/`. Kalau tidak memakai Vesktop, template itu
+- `vesktop` dipakai untuk integrasi Discord; template warnanya
+  (`vesktop.css.tpl`) ada di `~/.config/matugen/templates/` dan dirender
+  matugen ke tema Vesktop. Kalau tidak memakai Vesktop, template itu
   tidak berpengaruh.
 - `anydesk-bin` dulu sempat disertakan dengan autostart `Hidden=true`,
   kini sudah dicabut total dari repo dan mesin pengembangan.
@@ -95,11 +96,11 @@ menggantikan fungsi yang sekarang sudah ada di skrip rice.
 
 | Tool lama | Dulu apa | Status | Pengganti di rice |
 |---|---|---|---|
-| `ns` | wrapper ke `~/.local/share/noctalia-suite/ns` | dihapus | tidak ada; pakai perintah Noctalia langsung |
+| `ns` | wrapper ke `~/.local/share/noctalia-suite/ns` | dihapus | tidak ada pengganti; Noctalia tidak lagi dipakai rice ini |
 | `nocatoo` | wrapper ke `~/.local/share/nocatoo/nocatoo` | dihapus | tidak ada; tool terpisah |
 | `noctoprevi` | CLI pribadi (`start`, `stop`, `toggle`, `next`, `prev`, `status`, `doctor`) | dihapus | `wallpaper-rotate`, `wallpaper-picker` |
 | `archpurge` | tool pembersih paket/cache Arch | dihapus | `pacman -Sc`, `pacman -Rns` manual |
-| `fixwall` | "Noctalia QuickShell Fixer" | dihapus | `noctalia-palette`, `rice-doctor` |
+| `fixwall` | "Noctalia QuickShell Fixer" | dihapus | `rice-doctor` (palet kini dari matugen) |
 
 Kalau masih membutuhkan salah satunya, rawat di repo terpisah dan letakkan
 wrapper di `~/.local/bin`. Jangan menambahkan path absolut atau asumsi mesin
@@ -159,37 +160,19 @@ tunnel daripada VNC terbuka.
 
 ---
 
-## 5. Update plugin Noctalia
+## 5. Plugin Noctalia (arsip)
 
-Plugin di-vendor pada versi tertentu dan auto-update dimatikan:
+Shell Noctalia tidak lagi dipakai rice ini sejak migrasi ke Waybar +
+matugen; paket `noctalia` sudah dicabut dari mesin pengembangan dan
+tidak ada lagi plugin yang perlu dirawat dari repo ini. Bagian ini
+disimpan sebagai catatan arsip saja.
 
-```toml
-[plugins]
-auto_update = "none"
-```
-
-Untuk memperbarui secara manual:
-
-1. ambil versi baru dari
-   <https://github.com/noctalia-dev/community-plugins>;
-2. ganti isi folder di `~/.local/share/noctalia/plugins/<nama>/`;
-3. pastikan `id` di `plugin.toml` tidak berubah;
-4. jalankan:
-
-   ```bash
-   noctalia plugins lint ~/.local/share/noctalia/plugins/<nama>
-   systemctl --user restart noctalia.service
-   ```
-
-Kalau plugin baru membutuhkan `plugin_api` yang lebih tinggi dari versi
-Noctalia, plugin akan ditolak atau di-*hold back*. Update Noctalia dulu, lalu
-ulangi.
-
-Kalau ingin auto-update lagi, ubah `auto_update` di
-`~/.config/noctalia/config.toml`, tetapi tampilan bisa berubah tanpa
-sepengetahuanmu.
-
----
+Kalau dulu pernah memasang plugin Noctalia, cabut bersih dengan
+menghapus `~/.local/share/noctalia/plugins/` dan konfigurasi shell di
+`~/.config/noctalia/config.toml` bila ada. Jangan hapus
+`~/.local/state/noctalia/` sembarangan: direktori state itu tetap
+dipakai `palette-generate` untuk menyimpan token palet (nama historis).
+Rollback ke era Noctalia tetap tersedia lewat tag GitHub `v1.1.0`.
 
 ## 6. Integrasi pribadi
 

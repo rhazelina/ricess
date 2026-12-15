@@ -5,6 +5,30 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.12.0] — 2026-12-15
+
+### Diperbaiki
+
+- Dokumentasi diaudit menyeluruh terhadap kondisi live dan klaim
+  yang menyesatkan diperbaiki: README & CONFIG tidak lagi menyebut
+  mako sebagai notifikasi aktif (yang dipakai swaync), template
+  Alacritty yang ikut palet (terminal kini statis Gruvbox, swatch
+  fastfetch ikut statis), opsi installer `--reset-noctalia-state`
+  yang tidak ada, perintah reload/service Noctalia yang sudah tidak
+  dipakai, dan jalur template btop yang salah. Penomoran section
+  CONFIG yang loncat (5 hilang) dirapikan. DECK (`Mod+D`) kini
+  terdokumentasi di README dan CONFIG.
+- `packages/rice.txt`: `mako` → `swaync`, `swaylock` →
+  `swaylock-effects` (repo CachyOS), ditambah `gtk4` +
+  `python-gobject` untuk DECK — sebelumnya installer mesin baru
+  akan memasang stack notifikasi/lock yang berbeda dari mesin
+  pengembangan.
+- Screenshot README diperbarui: `desktop.webp` adalah tangkapan
+  terkini (bar 48px + cluster tray), `notification.webp` (era mako)
+  diganti `deck.webp` (dashboard DECK).
+
+---
+
 ## [2.11.0] — 2026-12-15
 
 ### Diperbaiki

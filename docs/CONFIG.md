@@ -15,6 +15,8 @@ menjadi sumber kebenaran, dan cara mengubahnya tanpa merusak alur palet.
 | `home/.config/niri/cfg/autostart.kdl` | startup aplikasi dan `graphical-session.target` |
 | `home/.config/niri/noctalia.kdl` | warna niri yang dirender matugen |
 | `home/.config/waybar/config.jsonc` + `style.css` | bar Waybar |
+| `home/.config/deck/style.css` (+ `colors.css` hasil render) | DECK |
+| `home/.local/share/rice/dashboard.py` | aplikasi DECK (GTK4, dipanggil wrapper `dashboard`) |
 | `home/.config/matugen/config.toml` (+ `config-light.toml`) | daftar template palet |
 | `home/.config/matugen/templates/*` | template warna (input matugen) |
 | `home/.config/noctalia/palettes/Wallpaper.json` | palet 16-role hasil generate (runtime) |
@@ -49,6 +51,14 @@ kompatibilitas konsumen lama (`sddm-theme-sync`, fastfetch,
 Palet 16-role `~/.config/noctalia/palettes/Wallpaper.json` juga tetap
 ditulis generator dengan format yang sama.
 
+**DECK** (`Mod+D`) adalah dashboard sesaat GTK4 di
+`~/.local/share/rice/dashboard.py` (dipanggil wrapper
+`~/.local/bin/dashboard`). Datanya dari script yang sama dengan bar
+(playerctl, cache cuaca/updates, `swaync-client` one-shot, nmcli,
+bluetoothctl, `/proc`, `/sys`) dan warnanya dari
+`~/.config/deck/colors.css` hasil render matugen. Prosesnya mati
+total saat ditutup — tidak ada daemon atau polling saat tertutup.
+
 ---
 
 ## 3. Alur palet
@@ -66,7 +76,7 @@ wallpaper
    └──► matugen merender semua template di ~/.config/matugen/config.toml
              ├── GTK 3/4
              ├── Qt5ct/Qt6ct
-             ├── Alacritty
+             ├── DECK (colors.css)
              ├── niri (noctalia.kdl)
              ├── Waybar (colors.css)
              ├── swaync (notifikasi)
@@ -97,17 +107,20 @@ Kalau menambah template baru:
 4. Cek hasilnya; kalau gagal, jalankan matugen tanpa `--quiet` untuk
    melihat error template.
 
-Jangan menaruh warna statis di config app (misalnya Alacritty) karena akan
-menimpa hasil template. Alacritty di repo hanya meng-import
-`themes/noctalia.toml`.
+Jangan menaruh warna statis di config app karena akan menimpa hasil
+template. Pengecualian yang disengaja: Alacritty memakai tema statis
+Gruvbox (`themes/gruvbox.toml`) dan tidak dirender matugen — entri
+template Alacritty di `config.toml` matugen dinonaktifkan (dikomentari).
 
 ### Warna terminal
 
-Palet `Wallpaper.json` berisi `terminal.normal` dan `terminal.bright` hasil
-konversi `palette-generate` dari token skema. Template Alacritty di repo
-memakai token langsung untuk warna UI dan turunan skema untuk slot aksen
-terminal, jadi perubahan format token matugen hanya menyentuh blok
-konversi di `palette-generate`.
+Terminal **tidak** mengikuti palet wallpaper: Alacritty memakai tema
+statis Gruvbox (`themes/gruvbox.toml`) agar kontrasnya stabil di semua
+wallpaper. Swatch fastfetch (`fastfetch-palette`) juga statis Gruvbox
+mengikuti terminal, bukan token matugen. Kunci
+`terminal.normal`/`terminal.bright` di `Wallpaper.json` tetap ditulis
+generator sebagai data kompatibilitas, tetapi tidak dipakai config
+terminal mana pun saat ini.
 
 ---
 
@@ -152,7 +165,7 @@ WALLPAPER_DIR=~/Gambar wallpaper-rotate --next
 
 ---
 
-## 6. Service systemd user
+## 5. Service systemd user
 
 Unit ada di `home/.config/systemd/user/`:
 
@@ -167,8 +180,9 @@ Unit ada di `home/.config/systemd/user/`:
 `graphical-session.target`:
 
 ```kdl
-spawn-sh-at-startup "systemctl --user import-environment WAYLAND_DISPLAY NIRI_SOCKET XDG_CURRENT_DESKTOP XDG_SESSION_TYPE; systemctl --user start graphical-session.target"
-spawn-at-startup "waybar"
+spawn-sh-at-startup "systemctl --user import-environment WAYLAND_DISPLAY NIRI_SOCKET XDG_CURRENT_DESKTOP XDG_SESSION_TYPE; systemctl --user start swaybg.service rice-first-run.service"
+spawn-sh-at-startup "sleep 2; exec waybar"
+spawn-at-startup "swaync"
 ```
 
 Service dengan `WantedBy=graphical-session.target` ikut naik. Waybar, OSD
@@ -176,8 +190,9 @@ Service dengan `WantedBy=graphical-session.target` ikut naik. Waybar, OSD
 dijalankan lewat `spawn-at-startup`.
 
 > **Status mesin pengembangan:** notifikasi memakai swaync (spawn dari
-> niri); unit mako tersedia sebagai fallback. swaybg distart niri,
-> rice-first-run+timer aktif dari unit.
+> niri); unit mako tersedia sebagai fallback historis. swaybg dan
+> rice-first-run distart eksplisit dari `autostart.kdl`; timer aktif
+> dari unit.
 
 Perintah berguna:
 
@@ -191,7 +206,7 @@ pkill -SIGUSR2 waybar   # muat ulang style Waybar setelah ganti palet
 
 ---
 
-## 7. Keybind
+## 6. Keybind
 
 Semua keybind ada di `home/.config/niri/cfg/keybinds.kdl`. Script rice dipanggil
 dengan `spawn-sh` supaya `$HOME` diekspansi:
@@ -221,19 +236,19 @@ Keybind yang perlu diingat:
 
 ---
 
-## 8. btop dan app lain
+## 7. btop dan app lain
 
-`btop` memakai template `home/.config/noctalia/templates/btop.theme` yang
+`btop` memakai template `home/.config/matugen/templates/btop.theme.tpl` yang
 dirender ke `~/.config/btop/themes/noctalia.theme`. `btop.conf` hanya
 menunjuk `color_theme = "noctalia"`.
 
 App lain mengikuti pola yang sama: config app menyimpan path/opsi, warna
 berasal dari template. Kalau menambah app baru, buat template user dan daftarkan
-di `templates.toml`, jangan menyalin nilai hex ke config app.
+di `config.toml` matugen, jangan menyalin nilai hex ke config app.
 
 ---
 
-## 9. Fish dan PATH
+## 8. Fish dan PATH
 
 `home/.config/fish/config.fish`:
 
@@ -246,7 +261,7 @@ pengecekan folder seperti contoh di atas.
 
 ---
 
-## 10. Mengedit dan memvalidasi
+## 9. Mengedit dan memvalidasi
 
 Alur yang disarankan:
 
@@ -265,6 +280,7 @@ git diff
 - `niri validate`;
 - parse config Waybar;
 - parse config matugen;
+- kompilasi `dashboard.py` (DECK);
 - tidak ada path user hardcoded;
 - tidak ada referensi tool lama;
 - executable bit;
@@ -273,4 +289,6 @@ git diff
 
 Kalau mengedit config yang sedang dipakai, jalankan `bootstrap.sh --copy` lagi
 atau `--link` sejak awal. Untuk config niri, `niri msg action load-config-file`
-cukup; untuk Noctalia, `noctalia msg config-reload`.
+cukup dan niri juga memuat ulang otomatis saat file berubah. DECK tidak
+perlu reload: tutup lalu buka lagi (`Mod+D`). Shell Noctalia tidak lagi
+dipakai, jadi tidak ada perintah reload Noctalia.

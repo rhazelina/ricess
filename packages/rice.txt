@@ -10,8 +10,8 @@ matugen
 # terminal, launcher, notifikasi, lock, wallpaper, OSD
 alacritty
 fuzzel
-mako
-swaylock
+swaync
+swaylock-effects
 swaybg
 swayidle
 swayosd
@@ -41,6 +41,8 @@ capitaine-cursors
 jq
 imagemagick
 python
+python-gobject
+gtk4
 playerctl
 libnotify
 upower

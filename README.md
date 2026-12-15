@@ -7,36 +7,44 @@ ikut berubah — bar, terminal, launcher, notifikasi, lock screen, sampai
 layar login SDDM.
 
 <p align="center">
-  <img src="docs/screenshots/desktop.webp" alt="Desktop niri + Noctalia" width="880">
+  <img src="docs/screenshots/desktop.webp" alt="Desktop niri + Waybar (tata letak terkini)" width="880">
 </p>
 
-Repo ini sengaja dibuat **self-contained**: plugin Noctalia, tema SDDM, font,
+Repo ini sengaja dibuat **self-contained**: tema SDDM kustom, font,
 template warna, dan skrip runtime ikut disimpan di sini. Mesin baru cukup
-menjalankan satu perintah.
+menjalankan satu perintah. Shell Noctalia lama sudah tidak dipakai —
+rice berjalan di atas niri + Waybar + DECK (lihat Catatan di akhir).
 
 ---
 
 ## Fitur
 
-- **Satu palet untuk semua app.** `palette-generate` (matugen) menurunkan
-  palet dari wallpaper, lalu me-render ulang template GTK, Qt, Alacritty,
-  niri, Waybar, mako, fuzzel, btop, swaylock, dan lainnya.
+- **Satu palet untuk hampir semua app.** `palette-generate` (matugen)
+  menurunkan palet dari wallpaper, lalu me-render ulang template GTK, Qt,
+  niri, Waybar, swaync, fuzzel, btop, swaylock, Vesktop, dan DECK.
+  Pengecualian yang disengaja: terminal Alacritty memakai tema statis
+  Gruvbox agar kontrasnya stabil di semua wallpaper.
 - **Fastfetch retro pixel.** Logo piksel bulan sabit + CACHYOS, kunci modul
-  pendek, dan swatch palet aktif yang ikut berubah tiap ganti wallpaper
+  pendek, dan swatch Gruvbox statis yang mengikuti tema terminal
   (`fastfetch-palette`). Jalankan dengan `ff`.
-- **Bar Waybar yang mengikuti palet.** Modul workspaces niri, tray, mpris,
-  jaringan, audio, backlight, baterai, dan notifikasi (DND mako) dengan
-  style pill dari variabel warna `colors.css` hasil render matugen.
+- **Bar Waybar datar mengikuti palet.** Workspaces niri (angka), launcher,
+  wallpaper, daya, sysinfo CPU/RAM, mpris, jam, cuaca, updates, notifikasi
+  swaync (jumlah + DND), jaringan, audio, backlight, baterai, dan cluster
+  pill permanen (Bluetooth, nightlight, caffeine, tray).
+- **DECK (`Mod+D`).** Dashboard sesaat GTK4: media, vitals, koneksi,
+  kalender, update, notifikasi, dan aksi cepat. Prosesnya mati total
+  saat ditutup, jadi idle tetap RAM 0.
 - **SDDM kustom.** Tema QML sendiri (jam retro DotGothic, kanji 現在時刻,
   tanggal Jepang + Indonesia, skala font responsif). Installer memasangnya
   root-owned; hanya `wallpaper.jpg` & `theme.conf` yang group-writable
   (grup `noctalia-greeter`) sehingga bisa diperbarui tanpa sudo. Mesin
   pengembangan repo ini masih memakai model lama (direktori milik user) —
   lihat [docs/SDDM.md](docs/SDDM.md).
-- **Service systemd user.** Unit mako, swaybg, first-run, dan timer rotasi
+- **Service systemd user.** Unit swaybg, first-run, dan timer rotasi
   wallpaper tersedia dan di-enable installer — bisa di-restart dan dicek
-  sendiri-sendiri. Waybar dan daemon kecil lain dijalankan
-  `spawn-at-startup` dari niri.
+  sendiri-sendiri. Waybar dan swaync dijalankan langsung dari autostart
+  niri; mako tidak lagi dipakai (unitnya masih tersedia sebagai fallback
+  historis).
 - **Installer idempoten.** Paket dipisah core/apps/AUR. `explicit.txt` hanya
   referensi mesin lama dan tidak pernah dipasang otomatis.
 - **Dokumentasi dan tes.** Ada `tests/validate.sh`, fixture monitor, dan CI
@@ -53,14 +61,17 @@ kunci modul pendek, dan swatch palet aktif di baris PALETTE.
   <img src="docs/screenshots/terminal.webp" alt="Fastfetch retro pixel" width="880">
 </p>
 
-Launcher fuzzel dan notifikasi mako:
+Launcher fuzzel:
 
 <p align="center">
   <img src="docs/screenshots/launcher.webp" alt="Launcher fuzzel" width="560">
 </p>
 
+Dashboard DECK yang dipanggil dengan `Mod+D` — media, vitals, koneksi,
+kalender, update, dan notifikasi dalam satu panel sesaat:
+
 <p align="center">
-  <img src="docs/screenshots/notification.webp" alt="Notifikasi mako" width="880">
+  <img src="docs/screenshots/deck.webp" alt="DECK dashboard sesaat" width="880">
 </p>
 
 Layar login SDDM kustom — jam DotGothic, kanji 現在時刻, tanggal Jepang +
@@ -114,13 +125,13 @@ Opsi yang sering dipakai:
 ./install.sh --no-apps                 # lewati aplikasi GUI opsional
 ./install.sh --no-aur                  # lewati paket AUR
 ./install.sh --no-system               # lewati langkah sudo
-./install.sh --reset-noctalia-state    # backup + hapus state Noctalia lama
 ./install.sh --yes                     # tanpa konfirmasi
 ```
 
-`--reset-noctalia-state` diperlukan kalau dulu pernah memakai Noctalia dan
-ingin layout dari repo dipakai. Tanpa opsi itu, state lama di
-`~/.local/state/noctalia/settings.toml` menang atas config repo.
+Jejak kompatibilitas lama: direktori `~/.local/state/noctalia/` masih
+dipakai `palette-generate` untuk menyimpan token palet, dan tema SDDM
+tetap bernama `noctalia` — keduanya hanya nama path/file historis.
+Paket shell Noctalia tidak lagi diinstal dan tidak lagi dibaca rice ini.
 
 ### Setelah installer selesai
 
@@ -160,14 +171,17 @@ timeout 8 sddm-greeter --test-mode --theme /var/lib/noctalia-greeter/themes/noct
           ├──► ~/.config/noctalia/palettes/Wallpaper.json   16 role (kompatibilitas)
           │
           └──► matugen merender semua template
-                    ├── GTK 3/4 · Qt5/6 · Alacritty · niri · Waybar
-                    ├── mako · fuzzel · btop · swaylock · Vesktop
+                    ├── GTK 3/4 · Qt5/6 · niri · Waybar · DECK
+                    ├── swaync · fuzzel · btop · swaylock · Vesktop
                     └── SDDM (via sddm-theme-sync: blur + theme.conf)
 ```
 
 `$HOME` biasanya bermode `700`, jadi user `sddm` tidak bisa membacanya.
 Karena itu background login di-*bake* ke `/var/lib/noctalia-greeter/`
 (world-readable), bukan dibaca langsung dari home user.
+
+Terminal sengaja tidak ikut dalam diagram ini: Alacritty memakai tema
+statis Gruvbox (`themes/gruvbox.toml`) yang tidak dirender matugen.
 
 ---
 
@@ -188,9 +202,10 @@ Karena itu background login di-*bake* ke `/var/lib/noctalia-greeter/`
 │   └── setup-system.sh           # grup, SDDM, service, fish (sudo)
 ├── home/
 │   ├── .config/                  # niri, Waybar, matugen, Alacritty, fuzzel,
-│   │                             # mako, swaylock, GTK, Qt, fish, fastfetch, systemd user
-│   ├── .local/bin/               # skrip runtime rice
+│   │                             # swaync, deck, swaylock, GTK, Qt, fish, fastfetch, systemd user
+│   ├── .local/bin/               # skrip runtime rice (termasuk wrapper DECK)
 │   └── .local/share/
+│       ├── rice/                 # aplikasi DECK (dashboard.py)
 │       └── noctalia-greeter/     # tema SDDM + font + OFL
 ├── tests/
 │   ├── validate.sh
@@ -211,10 +226,10 @@ Karena itu background login di-*bake* ke `/var/lib/noctalia-greeter/`
 
 ## Service systemd user
 
-Unit berikut di-enable installer di mesin baru. Waybar dan swaync tidak
-memakai unit: keduanya dijalankan `spawn-at-startup` dari niri. Di mesin
-pengembangan swaybg distart niri dan timer aktif; unit mako tersedia
-sebagai fallback bila swaync tidak dipakai.
+Unit berikut di-enable installer di mesin baru. `swaybg` dan
+`rice-first-run` distart eksplisit dari `autostart.kdl` niri; Waybar dan
+swaync di-spawn langsung dari niri. `mako.service` masih ada di repo
+sebagai fallback historis bila swaync tidak dipakai.
 
 | Unit | Fungsi |
 |---|---|
@@ -240,6 +255,8 @@ Waybar (bar), swaync (notifikasi), dan service lain yang dijalankan niri saat st
 | `Mod+Ctrl+M` | status memori |
 | `Mod+Alt+L` | lock screen |
 | `Mod+Alt+K` | menu perintah (rice-menu) |
+| `Mod+D` | DECK dashboard sesaat |
+| `Mod+B` | browser (firefox) |
 | `Mod+V` | riwayat clipboard |
 
 Daftar lengkap ada di `home/.config/niri/cfg/keybinds.kdl`.
@@ -271,8 +288,8 @@ Daftar lengkap ada di `home/.config/niri/cfg/keybinds.kdl`.
   adalah `disabled`, jadi jangan diasumsikan aktif hanya karena memakai
   CachyOS — terutama penting di RAM 8 GB.
 - Diuji pada niri 26.04, Waybar 0.16, matugen 4.2, SDDM 0.21, dan fish 4.9 di CachyOS.
-  `./install.sh` tetap menjalankan `niri validate` dan
-  `noctalia config validate` supaya ketahuan kalau versi baru berubah.
+  `./install.sh` tetap menjalankan `niri validate` dan pemeriksaan
+  config lain supaya ketahuan kalau versi baru berubah.
 
 ---
 

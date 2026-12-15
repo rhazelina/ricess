@@ -89,7 +89,7 @@ Perbaiki penyebabnya lalu jalankan ulang; installer idempoten.
 First-run akan membuat palet dari wallpaper aktif dan merender semua
 template dengan `palette-generate` (matugen). Bila sebelumnya memakai
 Noctalia, state lamanya di `~/.local/state/noctalia/` tidak lagi dibaca —
-file token di folder yang sama tetap dipakai `sddm-theme-sync` dan fastfetch.
+file token di folder yang sama tetap dipakai `sddm-theme-sync`.
 
 ---
 
