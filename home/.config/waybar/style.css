@@ -90,6 +90,10 @@ window#waybar {
     color: @on_surface_variant;
 }
 
+#custom-wallpaper.mode-pinned { color: @tertiary; }
+#custom-wallpaper.mode-timebased { color: @primary; }
+#custom-wallpaper.mode-random { color: @secondary; }
+
 #custom-launcher:hover,
 #custom-wallpaper:hover,
 #custom-power:hover,

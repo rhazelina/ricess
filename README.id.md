@@ -35,7 +35,9 @@ rice ini berjalan di atas niri + Waybar + DECK (lihat Catatan di akhir).
   pill permanen (Bluetooth, nightlight, caffeine, tray).
 - **DECK (`Mod+D`).** Dashboard sesaat GTK4: media, vitals, koneksi,
   kalender, update, notifikasi, dan aksi cepat. Prosesnya mati total
-  saat ditutup, jadi idle tetap RAM 0.
+  saat ditutup, jadi idle tetap RAM 0. Mode rotasi wallpaper
+  (permanen/harian/per waktu/acak) diganti dari ikon wallpaper Waybar
+  (klik kanan), zona LINK DECK, atau `rice-menu`.
 - **SDDM kustom.** Tema QML sendiri (jam retro DotGothic, kanji 現在時刻,
   tanggal Jepang + Indonesia, skala font responsif). Installer memasangnya
   root-owned; hanya `wallpaper.jpg` & `theme.conf` yang group-writable

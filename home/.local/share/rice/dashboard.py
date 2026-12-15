@@ -412,6 +412,9 @@ class Deck(Gtk.Application):
         self.bt_label = Gtk.Label(label="Bluetooth …")
         self.bt_label.set_xalign(0)
         link.append(self._link_row(I_BT, self.bt_label))
+        self.wallpaper_mode_label = Gtk.Label(label="Wallpaper …")
+        self.wallpaper_mode_label.set_xalign(0)
+        link.append(self._link_row(I_IMAGE, self.wallpaper_mode_label))
         self.batt_label = Gtk.Label(label="Baterai …")
         self.batt_label.set_xalign(0)
         link.append(self._link_row(I_BATT, self.batt_label))
@@ -437,6 +440,11 @@ class Deck(Gtk.Application):
             "clicked", lambda *_: self._close_then(["bluetooth-menu"]))
         link_btns.append(wifi_btn)
         link_btns.append(bt_btn)
+        mode_btn = Gtk.Button(label="Mode")
+        mode_btn.add_css_class("ghost")
+        mode_btn.set_tooltip_text("Siklus mode wallpaper (pinned/daily/timebased/random)")
+        mode_btn.connect("clicked", lambda *_: self._wallpaper_cycle())
+        link_btns.append(mode_btn)
         link.append(link_btns)
         grid.attach(link, 2, 0, 1, 1)
 
@@ -640,6 +648,10 @@ class Deck(Gtk.Application):
         self._close_then(
             ["alacritty", "--title", "Updates", "-e", "bash", "-c",
              "yay; sleep 5"])
+
+    def _wallpaper_cycle(self):
+        spawn_detached(["wallpaper-mode", "cycle"])
+        GLib.timeout_add(3000, self._refresh_slow_once)
 
     def _notif_panel(self):
         self._close_then(["swaync-client", "-t"])
@@ -961,6 +973,15 @@ class Deck(Gtk.Application):
         self.batt_label.set_text(batt_text)
         self.batt_bar.set_fraction(frac)
         self.batt_time_label.set_text(self._battery_time() or "Sisa waktu: —")
+        mode = run(["wallpaper-mode", "status"], timeout=3) or "daily"
+        mode_names = {"pinned": "Permanen", "daily": "Harian 07:00",
+                      "timebased": "Per waktu", "random": "Acak tiap jam"}
+        self.wallpaper_mode_label.set_text(
+            f"Wallpaper: {mode_names.get(mode, mode)}")
+        current = run(["wallpaper-rotate", "--current"], timeout=3)
+        if current:
+            self.wallpaper_mode_label.set_tooltip_text(
+                pathlib.Path(current).name)
 
     def _battery_time(self):
         devices = run(["upower", "-e"], timeout=3)

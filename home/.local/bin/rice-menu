@@ -51,6 +51,7 @@ Screenshot: Layar penuh
 Tampilan: Toggle nightlight
 Tampilan: Toggle jeda idle
 Wallpaper: Berikutnya
+Wallpaper: Mode (siklus)
 Sesi: Lock
 Sesi: Keluar
 Sesi: Suspend
@@ -74,6 +75,7 @@ MENU
         "Tampilan: Toggle nightlight") nightlight-toggle toggle >/dev/null ;;
         "Tampilan: Jeda idle (caffeine)") idle-toggle toggle >/dev/null ;;
         "Wallpaper: Berikutnya") wallpaper-rotate --next ;;
+        "Wallpaper: Mode (siklus)") wallpaper-mode cycle ;;
         "Sesi: Lock") swaylock & disown ;;
         "Sesi: Keluar") confirm "keluar sesi" && niri msg action quit ;;
         "Sesi: Suspend") confirm "suspend" && systemctl suspend ;;

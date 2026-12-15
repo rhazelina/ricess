@@ -154,6 +154,22 @@ wallpaper-rotate --lock-only  # buat ulang lock-current.jpg saja
 wallpaper-picker              # pilih lewat fuzzel
 ```
 
+**Mode rotasi.** `wallpaper-mode` mengatur perubahan otomatis (state di
+`~/.local/state/wallpaper.mode`; tanpa file berarti default `daily`):
+
+| Mode | Perilaku |
+|---|---|
+| `pinned` | kunci permanen: run terjadwal tidak pernah mengganti wallpaper. Ganti manual tetap bisa dan pin ikut pindah ke pilihan baru. |
+| `daily` | rotasi sekali sehari pukul 07:00 (perilaku lama). |
+| `timebased` | pilih berdasarkan slot waktu dari kata di nama file: Dawn 05–10, Day 10–16, Dusk 16–19, Night selebihnya. |
+| `random` | acak tiap jam. |
+
+Timer kini berjalan per jam dan menjalankan `wallpaper-rotate --scheduled`
+yang menerapkan mode ini (daily hanya benar-benar berganti sekali di
+jendela 07:00). Ganti mode dengan `wallpaper-mode <mode>`,
+`wallpaper-rotate --pin`, ikon wallpaper di Waybar (klik kanan siklus),
+tombol Mode di zona LINK DECK, atau `rice-menu`.
+
 Saat wallpaper diganti, `wallpaper-rotate`:
 
 1. menulis `wallpaper.current`;

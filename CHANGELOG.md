@@ -19,6 +19,22 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.16.0] — 2026-12-15
+
+### Added
+
+- Wallpaper rotation modes via the new `wallpaper-mode` script and
+  `~/.local/state/wallpaper.mode` state: `pinned` (permanent lock;
+  manual picks move the pin), `daily` (07:00, previous behavior),
+  `timebased` (Dawn/Day/Dusk/Night slots matched from filenames), and
+  `random` (hourly). The timer now fires hourly into
+  `wallpaper-rotate --scheduled`, which applies the mode. The Waybar
+  wallpaper icon shows the active mode (right-click cycles), DECK's
+  LINK zone gains a mode row + Mode button, and `rice-menu` gains a
+  mode entry.
+
+---
+
 ## [2.15.1] — 2026-12-15
 
 ### Changed

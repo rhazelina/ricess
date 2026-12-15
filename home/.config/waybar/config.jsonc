@@ -36,9 +36,11 @@
         "on-click": "fuzzel"
     },
     "custom/wallpaper": {
-        "format": "",
-        "tooltip-format": "Ganti wallpaper",
-        "on-click": "wallpaper-picker"
+        "exec": "wallpaper-mode icon",
+        "return-type": "json",
+        "interval": 10,
+        "on-click": "wallpaper-picker",
+        "on-click-right": "wallpaper-mode cycle"
     },
     "custom/power": {
         "format": "",

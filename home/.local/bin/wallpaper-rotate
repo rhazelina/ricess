@@ -153,7 +153,74 @@ apply_wallpaper() {
     notify "Wallpaper diganti" "$(basename "$file")"
 }
 
+mode_file="$state_dir/wallpaper.mode"
+
+get_mode() {
+    if [ -r "$mode_file" ]; then
+        tr -d '[:space:]' < "$mode_file"
+    else
+        echo daily
+    fi
+}
+
+slot_name() {
+    local h=$((10#$(date +%H)))
+    if [ "$h" -lt 5 ]; then echo night
+    elif [ "$h" -lt 10 ]; then echo dawn
+    elif [ "$h" -lt 16 ]; then echo day
+    elif [ "$h" -lt 19 ]; then echo dusk
+    else echo night
+    fi
+}
+
+slot_file() {
+    local slot="$1" f base
+    for f in "${wallpapers[@]}"; do
+        base="$(basename "$f" | tr '[:upper:]' '[:lower:]')"
+        case "$base" in
+            *"$slot"*) printf '%s\n' "$f"; return 0 ;;
+        esac
+    done
+    return 1
+}
+
+maybe_repin() {
+    if [ "$(get_mode)" = "pinned" ]; then
+        notify "Wallpaper dipin" "$(basename "$1")"
+    fi
+}
+
 case "${1:-next}" in
+    --scheduled)
+        require_wallpapers
+        mode="$(get_mode)"
+        case "$mode" in
+            pinned)
+                exit 0
+                ;;
+            timebased)
+                target="$(slot_file "$(slot_name)" || true)"
+                if [ -n "$target" ] && [ "$target" != "$(current_wallpaper)" ]; then
+                    apply_wallpaper "$target"
+                fi
+                ;;
+            random)
+                target="$(random_wallpaper)"
+                if [ "${#wallpapers[@]}" -gt 1 ] && [ "$target" = "$(current_wallpaper)" ]; then
+                    target="$(next_wallpaper "$target")"
+                fi
+                apply_wallpaper "$target"
+                ;;
+            *)
+                today="$(date +%F)"
+                last_file="$state_dir/wallpaper.last-auto"
+                if [ "$(date +%H)" = "07" ] && [ "$(cat "$last_file" 2>/dev/null || true)" != "$today" ]; then
+                    apply_wallpaper "$(next_wallpaper "$(current_wallpaper)")"
+                    printf '%s\n' "$today" > "$last_file"
+                fi
+                ;;
+        esac
+        ;;
     --current)
         current_wallpaper || {
             echo "Belum ada wallpaper aktif di $state_file" >&2
@@ -178,6 +245,7 @@ case "${1:-next}" in
             exit 1
         fi
         apply_wallpaper "$(realpath "$2")"
+        maybe_repin "$(realpath "$2")"
         ;;
     --dry-run)
         require_wallpapers
@@ -185,15 +253,21 @@ case "${1:-next}" in
         ;;
     --prev|prev)
         require_wallpapers
-        apply_wallpaper "$(prev_wallpaper "$(current_wallpaper)")"
+        target="$(prev_wallpaper "$(current_wallpaper)")"
+        apply_wallpaper "$target"
+        maybe_repin "$target"
         ;;
     --random|random)
         require_wallpapers
-        apply_wallpaper "$(random_wallpaper)"
+        target="$(random_wallpaper)"
+        apply_wallpaper "$target"
+        maybe_repin "$target"
         ;;
     --next|next)
         require_wallpapers
-        apply_wallpaper "$(next_wallpaper "$(current_wallpaper)")"
+        target="$(next_wallpaper "$(current_wallpaper)")"
+        apply_wallpaper "$target"
+        maybe_repin "$target"
         ;;
     -h|--help)
         cat <<EOF
@@ -206,9 +280,10 @@ Pakai: wallpaper-rotate [--current|--next|next|--prev|prev|--random|random|--set
   --set PATH       pasang wallpaper tertentu
   --lock-only PATH regenerasi lock-current.jpg tanpa mengganti wallpaper
   --dry-run        cetak wallpaper berikutnya tanpa mengganti
+  --scheduled      jalankan sesuai mode wallpaper-mode (untuk timer)
 
 Warna: setelah ganti wallpaper, palette Rice diturunkan dari gambar itu
-(lihat ~/.local/bin/rice-palette) dan semua template app dirender ulang.
+(lihat ~/.local/bin/palette-generate) dan semua template app dirender ulang.
 EOF
         ;;
     *)

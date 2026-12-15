@@ -37,7 +37,9 @@ rice runs on niri + Waybar + DECK (see Notes at the end).
   nightlight, caffeine, tray).
 - **DECK (`Mod+D`).** An ephemeral GTK4 dashboard: media, vitals,
   connections, calendar, updates, notifications, and quick actions.
-  The process exits completely when closed, so idle RAM stays 0.
+  The process exits completely when closed, so idle RAM stays 0. Wallpaper rotation
+  modes (pinned/daily/time-based/random) switch from the Waybar
+  wallpaper icon (right-click), the DECK LINK zone, or `rice-menu`.
 - **Custom SDDM.** Its own QML theme (retro DotGothic clock, 現在時刻
   kanji, Japanese + Indonesian dates, responsive font scaling). The
   installer deploys it root-owned; only `wallpaper.jpg` and

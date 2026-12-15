@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+# wallpaper-mode — mode rotasi wallpaper otomatis.
+#
+#   pinned     permanen: perubahan terjadwal tidak pernah mengganti
+#              wallpaper. Ganti manual (picker/rotate) tetap bisa dan
+#              pin ikut pindah ke pilihan baru.
+#   daily      rotasi sekali sehari pukul 07:00 (perilaku lama).
+#   timebased  pilih file berdasarkan slot waktu dari kata di nama file:
+#              Dawn 05-10, Day 10-16, Dusk 16-19, Night selebihnya.
+#   random     acak tiap jam.
+#
+# State: ~/.local/state/wallpaper.mode (tanpa file = daily).
+# Timer berjalan tiap jam dan menjalankan `wallpaper-rotate --scheduled`;
+# script rotasi yang memutuskan berdasarkan mode ini.
+set -euo pipefail
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
+
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}"
+mode_file="$state_dir/wallpaper.mode"
+rotate="$HOME/.local/bin/wallpaper-rotate"
+mkdir -p "$state_dir"
+
+notify() {
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send -a "Wallpaper" "$1" "${2:-}" || true
+    fi
+}
+
+get_mode() {
+    if [ -r "$mode_file" ]; then
+        tr -d '[:space:]' < "$mode_file"
+    else
+        echo daily
+    fi
+}
+
+set_mode() {
+    local mode="$1"
+    case "$mode" in
+        pinned|daily|timebased|random) ;;
+        *)
+            echo "Mode tidak dikenal: $mode (pakai pinned|daily|timebased|random)" >&2
+            exit 2
+            ;;
+    esac
+    printf '%s\n' "$mode" > "$mode_file"
+    notify "Mode wallpaper" "$mode"
+    case "$mode" in
+        timebased|random) "$rotate" --scheduled ;;
+    esac
+    printf '%s\n' "$mode"
+}
+
+icon_json() {
+    local mode icon class
+    mode="$(get_mode)"
+    case "$mode" in
+        pinned)
+            icon="$(printf '\U000f08d')"; class="mode-pinned" ;;
+        timebased)
+            class="mode-timebased"
+            if [ "$(date +%H)" -ge 19 ] || [ "$(date +%H)" -lt 5 ]; then
+                icon="$(printf '\U000f186')"
+            else
+                icon="$(printf '\U000f185')"
+            fi
+            ;;
+        random)
+            icon="$(printf '\U000f074')"; class="mode-random" ;;
+        *)
+            icon="$(printf '\U000f017')"; class="mode-daily" ;;
+    esac
+    printf '{"text":"%s","class":"%s","tooltip":"Mode wallpaper: %s — klik: pilih, klik kanan: siklus"}\n' \
+        "$icon" "$class" "$mode"
+}
+
+case "${1:-status}" in
+    status)
+        get_mode
+        ;;
+    icon)
+        icon_json
+        ;;
+    cycle)
+        case "$(get_mode)" in
+            pinned)    set_mode daily ;;
+            daily)     set_mode timebased ;;
+            timebased) set_mode random ;;
+            *)         set_mode pinned ;;
+        esac
+        ;;
+    set)
+        set_mode "${2:-}"
+        ;;
+    pin)
+        set_mode pinned
+        ;;
+    unpin)
+        set_mode daily
+        ;;
+    pinned|daily|timebased|random)
+        set_mode "$1"
+        ;;
+    *)
+        echo "Pakai: wallpaper-mode [status|icon|cycle|set <mode>|pin|unpin|<mode>]" >&2
+        exit 2
+        ;;
+esac

@@ -151,6 +151,22 @@ wallpaper-rotate --lock-only  # rebuild lock-current.jpg only
 wallpaper-picker              # pick via fuzzel
 ```
 
+**Rotation modes.** `wallpaper-mode` controls automatic changes (state in
+`~/.local/state/wallpaper.mode`; no file means the `daily` default):
+
+| Mode | Behavior |
+|---|---|
+| `pinned` | permanent lock: scheduled runs never change the wallpaper. Manual picks still work and the pin follows the new choice. |
+| `daily` | rotate once a day at 07:00 (the previous behavior). |
+| `timebased` | pick by time slot from filename keywords: Dawn 05–10, Day 10–16, Dusk 16–19, Night otherwise. |
+| `random` | random wallpaper every hour. |
+
+The timer now fires hourly and runs `wallpaper-rotate --scheduled`, which
+applies the mode (daily only actually rotates once inside the 07:00
+window). Switch modes with `wallpaper-mode <mode>`, `wallpaper-rotate
+--pin`, the Waybar wallpaper icon (right-click cycles), the DECK LINK
+zone Mode button, or `rice-menu`.
+
 When the wallpaper changes, `wallpaper-rotate`:
 
 1. writes `wallpaper.current`;
