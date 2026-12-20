@@ -56,7 +56,7 @@
         "on-scroll-down": "playerctl previous"
     },
     "clock": {
-        "format": "{:%H:%M}",
+        "format": "{:%H:%M  ·  %a, %d %b %Y}",
         "tooltip-format": "<tt>{calendar}</tt>",
         "calendar": {
             "mode": "month",

@@ -19,6 +19,18 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.16.2] — 2026-12-20
+
+### Changed
+
+- The Waybar clock now shows the date next to the time
+  (`HH:MM · Sun, 20 Dec 2026` in the system locale). The two
+  placeholders are merged into one strftime pattern — Waybar's clock
+  accepts a single `{:%…}` placeholder per format. Calendar
+  tooltip on hover is unchanged.
+
+---
+
 ## [2.16.1] — 2026-12-15
 
 ### Changed
