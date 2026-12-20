@@ -114,7 +114,7 @@ window#waybar {
 #backlight,
 #battery,
 #clock,
-#mpris {
+#custom-mpris {
     padding: 8px 11px;
     margin: 2px 2px;
     border: none;
@@ -161,11 +161,11 @@ window#waybar {
     color: @primary;
 }
 
-#mpris {
+#custom-mpris {
     color: @on_surface_variant;
 }
 
-#mpris.playing {
+#custom-mpris.playing {
     color: @primary;
 }
 

@@ -19,6 +19,19 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.16.1] — 2026-12-15
+
+### Changed
+
+- The Waybar media module is now `custom/mpris` driven by the
+  `waybar-mpris` script: long titles marquee slowly inside a fixed
+  24-column window (hold at both ends, full text in the tooltip),
+  short titles stay static, and the module sleeps without polling
+  while nothing is playing. This replaces the old static
+  16-character truncation of the built-in `mpris` module.
+
+---
+
 ## [2.16.0] — 2026-12-15
 
 ### Added

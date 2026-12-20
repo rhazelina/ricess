@@ -14,7 +14,7 @@
         "custom/sysinfo"
     ],
     "modules-center": [
-        "mpris",
+        "custom/mpris",
         "clock"
     ],
     "modules-right": [
@@ -47,19 +47,13 @@
         "tooltip-format": "Session (wlogout)",
         "on-click": "power-menu"
     },
-    "mpris": {
-        "format": "{player_icon} {title}",
-        "format-paused": " {title}",
-        "format-stopped": "",
-        "player-icons": {
-            "default": ""
-        },
-        "title-max-length": 16,
+    "custom/mpris": {
+        "exec": "waybar-mpris",
+        "return-type": "json",
+        "interval": 0.4,
         "on-click": "playerctl play-pause",
         "on-scroll-up": "playerctl next",
-        "on-scroll-down": "playerctl previous",
-        "tooltip-format": "{artist} — {title}",
-        "ignored-players": []
+        "on-scroll-down": "playerctl previous"
     },
     "clock": {
         "format": "{:%H:%M}",

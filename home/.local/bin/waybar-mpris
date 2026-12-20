@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+# waybar-mpris — judul media berjalan (marquee) untuk modul Waybar.
+#
+# Menggantikan modul mpris bawaan: judul pendek tampil utuh dan diam;
+# judul panjang digeser perlahan dalam jendela tetap (24 kolom) dengan
+# jeda di awal/akhir, berulang. State disimpan per instance (PID parent
+# Waybar) supaya dua bar tidak saling bertabrakan.
+#
+# Interval dipilih Waybar 0.4 dtk; saat tidak ada player, script hanya
+# mencetak kosong lalu tidur panjang tanpa polling playerctl.
+set -euo pipefail
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
+
+WINDOW=24          # lebar jendela teks (karakter)
+HOLD_TICKS=6       # jeda diam di awal & akhir (tick)
+state_dir="${XDG_RUNTIME_DIR:-/tmp}/waybar-mpris-$PPID"
+mkdir -p "$state_dir"
+pos_file="$state_dir/pos"
+title_file="$state_dir/title"
+dir_file="$state_dir/dir"
+
+read_int() { local v; v="$(cat "$1" 2>/dev/null || echo 0)"; [[ "$v" =~ ^-?[0-9]+$ ]] && echo "$v" || echo 0; }
+
+meta="$(playerctl metadata --format '{{status}}|{{playerName}}|{{artist}}|{{title}}' 2>/dev/null || true)"
+if [ -z "$meta" ] || [ "${meta%%|*}" = "Stopped" ]; then
+    printf '{"text":"","class":"stopped","tooltip":""}\n'
+    sleep 5
+    exit 0
+fi
+
+IFS='|' read -r status player artist title <<< "$meta"
+[ -n "$status" ] || status="Paused"
+[ -n "$player" ] || player="player"
+
+# judul yang digeser: "judul — artis" bila keduanya ada dan berbeda
+text="$title"
+if [ -n "$artist" ] && [ "$artist" != "$title" ]; then
+    text="$title — $artist"
+fi
+
+tooltip="$artist — $title"
+[ -n "$artist" ] || tooltip="$title"
+
+icon="$(printf '\U000f001')"
+if [ "$status" = "Paused" ]; then
+    icon="$(printf '\U000f04c')"
+    class="paused"
+else
+    class="playing"
+fi
+
+len=${#text}
+if [ "$len" -le "$WINDOW" ]; then
+    printf '{"text":"%s %s","class":"%s","tooltip":%s}\n' \
+        "$icon" "$text" "$class" "$(printf '%s' "$tooltip" | jq -Rs .)"
+    sleep 2
+    exit 0
+fi
+
+# marquee: geser 1 kolom per tick, tahan di ujung-ujungnya
+saved_title="$(cat "$title_file" 2>/dev/null || true)"
+pos="$(read_int "$pos_file")"
+dir="$(read_int "$dir_file")"
+[ "$dir" -eq 1 ] || dir=-1
+if [ "$saved_title" != "$text" ]; then
+    pos=0; dir=-1
+    printf '%s' "$text" > "$title_file"
+fi
+
+max_pos=$((len - WINDOW))
+if [ "$pos" -lt 0 ]; then pos=0; dir=1; fi
+if [ "$pos" -gt "$max_pos" ]; then pos=$max_pos; dir=-1; fi
+
+slice="${text:pos:WINDOW}"
+printf '%s' "$pos" > "$pos_file"
+
+# langkah berikutnya: tahan HOLD_TICKS di ujung, lalu balik arah
+next_pos=$pos
+if [ "$dir" -eq 1 ]; then
+    if [ "$pos" -ge "$max_pos" ]; then
+        hold="$state_dir/hold"
+        h="$(read_int "$hold")"
+        if [ "$h" -ge "$HOLD_TICKS" ]; then
+            dir=-1; printf '0' > "$hold"; printf '%s' "$dir" > "$dir_file"
+        else
+            printf '%s' $((h + 1)) > "$hold"
+        fi
+    else
+        next_pos=$((pos + 1))
+    fi
+else
+    if [ "$pos" -le 0 ]; then
+        hold="$state_dir/hold"
+        h="$(read_int "$hold")"
+        if [ "$h" -ge "$HOLD_TICKS" ]; then
+            dir=1; printf '0' > "$hold"; printf '%s' "$dir" > "$dir_file"
+        else
+            printf '%s' $((h + 1)) > "$hold"
+        fi
+    else
+        next_pos=$((pos - 1))
+    fi
+fi
+printf '%s' "$next_pos" > "$pos_file"
+printf '%s' "$dir" > "$dir_file"
+
+printf '{"text":"%s %s\u2026","class":"%s","tooltip":%s}\n' \
+    "$icon" "$slice" "$class" "$(printf '%s' "$tooltip" | jq -Rs .)"
