@@ -19,6 +19,18 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.17.1] — 2026-12-21
+
+### Fixed
+
+- Vesktop theme: 70 matugen tokens in `vesktop.css.tpl` had lost one
+  brace during assembly (`{colors.…}` instead of `{{colors.…}}`), so
+  the rendered theme contained literal broken values and every color
+  fell back to Discord defaults. All tokens restored; the six
+  8-digit hex-alpha values were converted to valid `color-mix()`.
+
+---
+
 ## [2.17.0] — 2026-12-21
 
 ### Changed
