@@ -174,6 +174,9 @@ body {
     --scrollbar-thin-thumb: {{colors.outline.default.hex}};
     --scrollbar-auto-thumb: {{colors.outline.default.hex}};
     --scrollbar-auto-track: {{colors.surface_container_high.default.hex}};
+    --guildbar-avatar-size: 48px;
+    --custom-guild-list-padding: 12px;
+    --custom-guild-sidebar-width: 240px;
     --radius-sm: 12px;
     --radius-md: 16px;
     --radius-lg: 16px;
@@ -2025,4 +2028,24 @@ body {
         --offline-2: var(--offline);
         --streaming-2: var(--streaming);
     }
+}
+
+/* ===== rice: simetri panel (override lokal terhadap midnight) =====
+   Fondasi upstream menelanjangi panel tengah (tabBody tanpa border),
+   sehingga Friends dan Active Now terlihat tanpa bingkai. Di sini
+   keduanya diberi bingkai yang sama dengan panel kiri. */
+.tabBody_zrUwGA {
+    background-color: var(--background-base-lower);
+    border: var(--border-thickness) solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-sizing: border-box;
+    backdrop-filter: var(--panel-backdrop-filter);
+    transition: border-color var(--border-hover-transition);
+    padding: var(--gap);
+}
+.tabBody_zrUwGA:hover {
+    border-color: var(--border-hover);
+}
+.tabBody_zrUwGA > .nowPlayingColumn_zrUwGA {
+    margin-left: 0;
 }

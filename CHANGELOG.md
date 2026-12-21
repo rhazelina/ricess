@@ -19,6 +19,20 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.18.1] — 2026-12-21
+
+### Fixed
+
+- Vesktop panel symmetry: the upstream midnight foundation strips the
+  center page (tabBody) borderless, so the Friends/Active Now panels
+  rendered frameless against the framed sidebar. A rice-local
+  override now gives tabBody the same gap/border/radius treatment,
+  and the guild-list size variables Discord no longer defines are
+  pinned locally (avatar 48px, padding 12px, sidebar 240px) so the
+  small-user-panel math resolves consistently.
+
+---
+
 ## [2.18.0] — 2026-12-21
 
 ### Changed
