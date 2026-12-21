@@ -177,7 +177,7 @@ tetap tersedia lewat tag GitHub `v1.1.0`.
 
 Beberapa hal di mesin pengembang tidak masuk repo karena bersifat pribadi:
 
-- **Vesktop** — close-to-tray dan tema warna. Template warna ada di repo;
+- **Vesktop** — close-to-tray; tema css-nya (warna + token radius) ada di repo dan dirender dari palet aktif. Template warna ada di repo;
   pengaturan aplikasinya sendiri tidak.
 - **Altus** — preset `closeToTray`/`trayIcon` ada di
   `home/.config/Altus/settings.json`; aplikasinya sendiri opsional dan

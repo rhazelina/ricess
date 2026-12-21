@@ -19,6 +19,20 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.16.3] — 2026-12-21
+
+### Changed
+
+- Vesktop theme deepened: every system24 color ramp now steps through
+  neighboring palette tokens (container → base → on-container) instead
+  of one flat hue, text/background scales gained real depth, semantic
+  status colors are honored (online/intent colors), and Discord's own
+  variables (selected state, channel textarea, info) were aligned.
+  Radius tokens (12/16px) matching the desktop window language were
+  added.
+
+---
+
 ## [2.16.2] — 2026-12-20
 
 ### Changed
