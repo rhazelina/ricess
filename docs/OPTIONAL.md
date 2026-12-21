@@ -183,7 +183,7 @@ GitHub tag `v1.1.0`.
 Some things on the development machine are personal and intentionally not
 in the repo:
 
-- **Vesktop** — close-to-tray; its css theme (colors + radius tokens) lives in the repo and is rendered from the active palette. The color template is in
+- **Vesktop** — close-to-tray; its css theme is an adaptation of the system24 theme (MIT, refact0r) rendered from the active palette — see THIRD_PARTY_NOTICES. The color template is in
   the repo; the app's own settings are not.
 - **Altus** — the `closeToTray`/`trayIcon` preset lives in
   `home/.config/Altus/settings.json`; the app itself is optional and is

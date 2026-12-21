@@ -19,6 +19,22 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.17.0] — 2026-12-21
+
+### Changed
+
+- The Vesktop theme is now a proper adaptation of system24 (MIT,
+  refact0r): the upstream component modules (panel labels, ascii
+  titles/loader, spotify bar, unrounding mechanics, status-color
+  bridge) are adapted into our matugen template with palette tokens,
+  local Meslo font faces, and no external imports. Rice defaults:
+  unrounding off (16px desktop radius kept), panel labels / ascii
+  titles / spotify bar on. Known issue: Discord's current class
+  hashes have drifted from upstream's, so panel labels may not render
+  until selectors are refreshed.
+
+---
+
 ## [2.16.3] — 2026-12-21
 
 ### Changed
