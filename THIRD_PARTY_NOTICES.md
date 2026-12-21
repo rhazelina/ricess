@@ -15,6 +15,16 @@ no external CSS/font imports are used. Upstream preview screenshots were
 not copied.
 - Upstream: <https://github.com/refact0r/system24>
 
+## midnight-discord (Vesktop foundation)
+
+The Vesktop theme's structural layer (panel separation, top bar,
+chatbar, user panel, dms button, window controls, transparency/blur,
+animations, background image) adapts
+[midnight-discord](https://github.com/refact0r/midnight-discord) by
+refact0r (MIT), with attribution. Colors come from this repo's matugen
+palette tokens, fonts are local, and no external CSS/font imports are
+used. Upstream screenshots were not copied.
+
 ## Font
 
 `home/.local/share/rice-greeter/theme/DotGothic16-Regular.ttf` is the

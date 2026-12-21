@@ -19,6 +19,23 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.18.0] — 2026-12-21
+
+### Changed
+
+- The Vesktop theme is restructured proper: the midnight-discord
+  foundation (MIT, refact0r — panel separation, top-bar, chatbar,
+  user-panel, dms-button, window-controls, transparency/blur,
+  animations, background-image) now underpins our system24 layer,
+  adapted with attribution. All colors still come from matugen
+  tokens, fonts are local Meslo (no external imports), unrounding
+  stays off (16px desktop radius), panel labels / ascii titles /
+  spotify bar stay on. Font declarations are pinned to Meslo so
+  Discord's internal font variables follow. THIRD_PARTY_NOTICES now
+  credits both upstream themes.
+
+---
+
 ## [2.17.1] — 2026-12-21
 
 ### Fixed
