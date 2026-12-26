@@ -932,7 +932,14 @@ class Deck(Gtk.Application):
                     break
         self.ip_label.set_text(ip_value or "—")
 
-        # Bluetooth: perangkat terhubung + baterai bila tersedia
+        # Bluetooth: perangkat terhubung + baterai; bila terputus,
+        # tampilkan baterai terakhir yang tercatat (cache per MAC).
+        cache_file = HOME / ".cache/deck-bt-battery.json"
+        cache = {}
+        try:
+            cache = json.loads(cache_file.read_text())
+        except Exception:
+            cache = {}
         bt = "Tidak terhubung"
         if "Powered: yes" in run(["bluetoothctl", "show"], timeout=4):
             devices = run(["bluetoothctl", "devices", "Connected"],
@@ -942,9 +949,21 @@ class Deck(Gtk.Application):
             if len(fields) == 3 and fields[0] == "Device":
                 mac, name = fields[1], fields[2]
                 info = run(["bluetoothctl", "info", mac], timeout=4)
-                m = re.search(r"Battery Percentage: 0x[0-9a-fA-F]+ \((\d+)\)",
+                m = re.search(r"Battery Percentage: 0x[0-9a-fA-F]+ \(\d+\)",
                               info)
-                bt = f"{name} · {m.group(1)}%" if m else name
+                if m:
+                    cache[mac] = {"name": name, "pct": int(m.group(1))}
+                    try:
+                        cache_file.parent.mkdir(parents=True, exist_ok=True)
+                        cache_file.write_text(json.dumps(cache))
+                    except Exception:
+                        pass
+                    bt = f"{name} \u00b7 {m.group(1)}%"
+                else:
+                    bt = name
+            elif cache:
+                last = max(cache.values(), key=lambda v: v.get("pct", 0))
+                bt = f"{last.get('name', 'Perangkat')} \u00b7 {last.get('pct', '?')}% (terakhir)"
             else:
                 bt = "Menyala, tidak ada perangkat"
         else:

@@ -61,7 +61,11 @@ total saat ditutup — tidak ada daemon atau polling saat tertutup.
 
 **Layout bar (48px).** Bar datar setinggi 48px dengan `spacing` 10:
 workspaces angka (pill primary hanya pada yang fokus), sysinfo
-CPU/RAM satu pill, mpris maks 16 karakter dan sembunyi saat berhenti,
+CPU/RAM satu pill, mpris adalah modul `custom/mpris` yang digerakkan
+script `waybar-mpris` (judul panjang berjalan dalam jendela 24 kolom;
+script tersebut tidur panjang tanpa polling saat tidak ada yang
+diputar, dan berdetik tiap 0,4 dtk selama judul panjang bergeser \u2014
+lihat header script),
 backlight ikon-only (persen di tooltip), dan cluster tray permanen
 berbentuk pill di ujung kanan (Bluetooth, nightlight, caffeine, ikon
 tray selalu terlihat — bukan drawer hover). Selector grup di Waybar

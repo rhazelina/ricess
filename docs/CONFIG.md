@@ -60,7 +60,10 @@ completely when closed — no daemon, no polling while closed.
 
 **Bar layout (48px).** A flat 48px bar with `spacing` 10: numbered
 workspaces (primary pill on the focused one only), CPU/RAM sysinfo in
-one pill, mpris capped at 16 characters and hidden when stopped,
+one pill, mpris is a `custom/mpris` module driven by the
+`waybar-mpris` script (long titles marquee in a 24-column window;
+the script sleeps long without polling when nothing plays, and ticks
+every 0.4s while a long title scrolls \u2014 see the script header),
 icon-only backlight (percentage in the tooltip), and a permanent pill
 tray cluster at the right edge (Bluetooth, nightlight, caffeine, tray
 icons always visible — not a hover drawer). Group selectors in Waybar

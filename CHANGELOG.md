@@ -19,6 +19,25 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.19.1] — 2026-12-26
+
+### Changed
+
+- DECK LINK zone caches the last known Bluetooth battery percentage
+  per device (MAC) in `~/.cache/deck-bt-battery.json`; when a device
+  disconnects it shows the cached value marked "(terakhir)" instead
+  of a bare disconnected state. When no device was ever connected,
+  behavior is unchanged.
+- Validator strengthened: shipped files must also be deployed under
+  `$HOME` on the machine running the repo, `portals.conf` must parse
+  with a `preferred` section, and the three autostart overrides must
+  keep `Hidden=true`.
+- CONFIG (EN/ID) now documents the `waybar-mpris` polling rhythm:
+  long sleep without polling when nothing plays, 0.4s ticks while a
+  long title scrolls.
+
+---
+
 ## [2.19.0] — 2026-12-26
 
 ### Changed

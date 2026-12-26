@@ -193,6 +193,23 @@ for f in README.id.md docs/id/CONFIG.md docs/id/INSTALL.md docs/id/SDDM.md docs/
     if [ -f "$f" ]; then ok "ada $f"; else bad "tidak ada $f"; fi
 done
 
+# File yang di-ship harus benar-benar ter-deploy di $HOME pada mesin
+# yang menjalankan rice (validator berjalan di repo lokal).
+for f in home/.config/waybar/config.jsonc home/.config/waybar/style.css home/.config/niri/config.kdl home/.config/xdg-desktop-portal/portals.conf home/.config/systemd/user/waybar.service home/.local/bin/wallpaper-rotate home/.local/bin/wallpaper-mode home/.local/bin/waybar-mpris home/.local/share/rice/dashboard.py; do
+    deployed="${f#home/}"
+    if [ -f "$HOME/$deployed" ]; then ok "ter-deploy $deployed"; else bad "belum ter-deploy $deployed"; fi
+done
+
+# Sintaks file yang formatnya bukan shell/JSON/TOML.
+if python3 -c "import configparser,sys; c=configparser.ConfigParser(); c.read('home/.config/xdg-desktop-portal/portals.conf'); sys.exit(0 if 'preferred' in c.sections() else 1)" >/dev/null 2>&1; then
+    ok "portals.conf parseable"
+else
+    bad "portals.conf tidak parseable"
+fi
+for f in home/.config/autostart/geoclue-demo-agent.desktop home/.config/autostart/limine-snapper-notify.desktop home/.config/autostart/limine-restore-notify.desktop; do
+    if grep -q '^Hidden=true' "$f"; then ok "override autostart $f"; else bad "override autostart hilang: $f"; fi
+done
+
 head "8. Dry-run installer"
 if ./bootstrap.sh --dry-run --only home >/dev/null 2>&1; then
     ok "bootstrap.sh --dry-run"
