@@ -19,6 +19,19 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.19.0] — 2026-12-26
+
+### Changed
+
+- Waybar is now a user systemd service (`waybar.service`,
+  `Restart=on-failure`, wanted by graphical-session.target) instead of
+  a `sleep 2; exec waybar` spawn in niri autostart — the spawn path
+  silently lost the bar twice. `rice-doctor` now starts the unit
+  itself when the process is missing, and lists the unit among the
+  checked user services.
+
+---
+
 ## [2.18.1] — 2026-12-21
 
 ### Fixed

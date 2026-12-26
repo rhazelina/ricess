@@ -202,8 +202,7 @@ Units live in `home/.config/systemd/user/`:
 `niri` imports the Wayland environment and starts the services:
 
 ```kdl
-spawn-sh-at-startup "systemctl --user import-environment WAYLAND_DISPLAY NIRI_SOCKET XDG_CURRENT_DESKTOP XDG_SESSION_TYPE; systemctl --user start swaybg.service rice-first-run.service"
-spawn-sh-at-startup "sleep 2; exec waybar"
+spawn-sh-at-startup "systemctl --user import-environment WAYLAND_DISPLAY NIRI_SOCKET XDG_CURRENT_DESKTOP XDG_SESSION_TYPE; systemctl --user start swaybg.service rice-first-run.service waybar.service"
 spawn-at-startup "swaync"
 ```
 
