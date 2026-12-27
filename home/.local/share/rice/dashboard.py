@@ -50,6 +50,7 @@ I_GAUGE = chr(0xF0E4)
 I_LOCK = chr(0xF023)
 I_MENU = chr(0xF0C9)
 I_POWER = chr(0xF011)
+I_USB = chr(0xF0C1)
 I_SUN = chr(0xF185)
 I_GLOBE = chr(0xF0AC)
 
@@ -412,6 +413,9 @@ class Deck(Gtk.Application):
         self.bt_label = Gtk.Label(label="Bluetooth …")
         self.bt_label.set_xalign(0)
         link.append(self._link_row(I_BT, self.bt_label))
+        self.usb_label = Gtk.Label(label="USB …")
+        self.usb_label.set_xalign(0)
+        link.append(self._link_row(I_USB, self.usb_label))
         self.wallpaper_mode_label = Gtk.Label(label="Wallpaper …")
         self.wallpaper_mode_label.set_xalign(0)
         link.append(self._link_row(I_IMAGE, self.wallpaper_mode_label))
@@ -445,6 +449,11 @@ class Deck(Gtk.Application):
         mode_btn.set_tooltip_text("Siklus mode wallpaper (pinned/daily/timebased/random)")
         mode_btn.connect("clicked", lambda *_: self._wallpaper_cycle())
         link_btns.append(mode_btn)
+        usb_btn = Gtk.Button(label="Perangkat")
+        usb_btn.add_css_class("ghost")
+        usb_btn.set_tooltip_text("Buka perangkat USB/MTP di file manager")
+        usb_btn.connect("clicked", lambda *_: self._close_then(["device-usb", "open"]))
+        link_btns.append(usb_btn)
         link.append(link_btns)
         grid.attach(link, 2, 0, 1, 1)
 
@@ -931,6 +940,21 @@ class Deck(Gtk.Application):
                 if ip_value:
                     break
         self.ip_label.set_text(ip_value or "—")
+        usb_info = run(["device-usb", "status"], timeout=4)
+        mtp_line = next((l.strip() for l in usb_info.splitlines()
+                         if "MTP:" in l), "")
+        storage_line = next((l.strip() for l in usb_info.splitlines()
+                             if "Penyimpanan USB:" in l), "")
+        mounted_line = next((l.strip() for l in usb_info.splitlines()
+                             if "Terpasang di:" in l), "")
+        if mounted_line:
+            self.usb_label.set_text(mounted_line.replace("Terpasang di: ", "") + " (terpasang)")
+        elif mtp_line:
+            self.usb_label.set_text(mtp_line.replace("MTP: ", "MTP \u00b7 ").replace(" perangkat terdeteksi (vendor mode MTP?)", ""))
+        elif storage_line:
+            self.usb_label.set_text(storage_line.replace("Penyimpanan USB: ", ""))
+        else:
+            self.usb_label.set_text("Tidak terdeteksi")
 
         # Bluetooth: perangkat terhubung + baterai; bila terputus,
         # tampilkan baterai terakhir yang tercatat (cache per MAC).

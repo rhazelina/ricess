@@ -19,6 +19,18 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.19.2] — 2026-12-27
+
+### Added
+
+- USB phone support: new `device-usb` script (status/open/eject)
+  opens detected phones via GVFS/MTP or storage at its mount point —
+  no sudo, no manual mounting. DECK's LINK zone gains a USB status
+  row and a **Perangkat** button; `rice-menu` gains the same entry.
+  `gvfs` joins the core package list in `packages/rice.txt`.
+
+---
+
 ## [2.19.1] — 2026-12-26
 
 ### Changed

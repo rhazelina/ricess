@@ -66,5 +66,9 @@ wireplumber
 # shell
 fish
 
+# akses perangkat HP via USB (MTP lewat GVFS)
+gvfs
+gvfs-mtp
+
 # utilitas kecil yang dipakai keybind
 brightnessctl

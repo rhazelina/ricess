@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# device-usb — kelola perangkat USB (HP) untuk rice.
+#
+#   device-usb status    tampilkan device yang terdeteksi
+#   device-usb open      buka file manager ke perangkat terdeteksi
+#                        (GVFS/MTP atau partisi penyimpanan)
+#   device-usb eject     lepas mount perangkat terdeteksi
+#
+# Backend dibuka lewat GVFS (mtp:// atau file manager bawaan) sehingga
+# tidak perlu sudo dan tidak ada mount manual yang tertinggal.
+set -euo pipefail
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
+
+notify() {
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send -a "Device USB" "$1" "${2:-}" || true
+    fi
+}
+
+detected_mtp_count() {
+    mtp-detect 2>/dev/null | grep -c "VID:" || true
+}
+
+detected_storage() {
+    lsblk -rno NAME,SIZE,TRAN,RM,MOUNTPOINT 2>/dev/null \
+        | awk '$3 == "usb" && $4 == "1" {print $1, $2, $5}'
+}
+
+storage_mountpoint() {
+    lsblk -rno NAME,MOUNTPOINT 2>/dev/null \
+        | awk '$2 != "" {print $2}' | grep -E "^/run/media/" | head -1 || true
+}
+
+cmd_status() {
+    echo "[USB]"
+    lsusb 2>/dev/null | sed 's/^/  /'
+    local mtp_count
+    mtp_count="$(detected_mtp_count)"
+    if [ "$mtp_count" -gt 0 ]; then
+        echo "  MTP: $mtp_count perangkat terdeteksi (vendor mode MTP?)"
+    fi
+    local storage
+    storage="$(detected_storage)"
+    if [ -n "$storage" ]; then
+        echo "  Penyimpanan USB: $storage"
+    fi
+    local mp
+    mp="$(storage_mountpoint)"
+    [ -n "$mp" ] && echo "  Terpasang di: $mp"
+}
+
+cmd_open() {
+    local mp
+    mp="$(storage_mountpoint)"
+    if [ -n "$mp" ]; then
+        xdg-open "$mp" >/dev/null 2>&1 &
+        notify "Device USB" "Membuka $mp"
+        return 0
+    fi
+    if [ "$(detected_mtp_count)" -gt 0 ]; then
+        xdg-open "mtp://" >/dev/null 2>&1 &
+        notify "Device USB" "Membuka perangkat MTP"
+        return 0
+    fi
+    # Fallback: tampilkan daftar untuk dipilih manual di file manager.
+    xdg-open "recent:///" >/dev/null 2>&1 &
+    notify "Device USB" "Tidak ada perangkat; membuka file manager"
+    echo "Tidak ada perangkat MTP/penyimpanan terdeteksi." >&2
+    echo "Pastikan HP tercolok dan mode USB dipilih (Transfer File/MTP)." >&2
+}
+
+cmd_eject() {
+    local mp
+    mp="$(storage_mountpoint)"
+    if [ -z "$mp" ]; then
+        notify "Device USB" "Tidak ada perangkat terpasang"
+        echo "Tidak ada mount penyimpanan USB yang aktif."
+        return 0
+    fi
+    if udisksctl unmount -b "$(lsblk -rno NAME,MOUNTPOINT 2>/dev/null \
+        | awk -v mp="$mp" '$2 == mp {print "/dev/" $1}' | head -1)" >/dev/null 2>&1; then
+        notify "Device USB" "Perangkat dilepas: $mp"
+    else
+        notify "Device USB" "Gagal melepas otomatis — cabut manual dengan aman"
+        echo "Gagal melepas $mp otomatis; cabut perangkat dengan aman." >&2
+    fi
+}
+
+case "${1:-status}" in
+    status) cmd_status ;;
+    open) cmd_open ;;
+    eject) cmd_eject ;;
+    *)
+        echo "Pakai: device-usb [status|open|eject]" >&2
+        exit 2
+        ;;
+esac
