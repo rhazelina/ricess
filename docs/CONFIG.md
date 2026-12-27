@@ -58,11 +58,15 @@ nmcli, bluetoothctl, `/proc`, `/sys`) and its colors from the
 matugen-rendered `~/.config/deck/colors.css`. The process exits
 completely when closed — no daemon, no polling while closed.
 
-**USB phone devices.** `device-usb` (status/open/eject) opens detected
-phones/storage through GVFS (MTP) or the file manager at their mount
-point — no sudo, no manual mounting. DECK's LINK zone shows the detected
-device and a **Perangkat** button; `rice-menu` has the same entry. The
-`gvfs` + `gvfs-mtp` packages are part of the core set.
+**USB phone devices.** `device-usb` (status/open/eject, plus
+`copy-to <path>` / `copy-from <path>`) opens detected phones/storage
+through GVFS (MTP) or the file manager at their mount point — no sudo,
+no manual mounting; copies to the phone land in its `Download/` folder,
+copies from it land in `~/Downloads/HP-YYYYMMDD/`. DECK's LINK zone
+shows the detected device name (e.g. "realme 13+ 5G · tersambung") with
+Perangkat / Ke HP / Dari HP buttons (the last two open the native file
+chooser / phone folder); `rice-menu` has the open entry. The `gvfs` +
+`gvfs-mtp` packages are part of the core set.
 
 **Bar layout (48px).** A flat 48px bar with `spacing` 10: numbered
 workspaces (primary pill on the focused one only), CPU/RAM sysinfo in

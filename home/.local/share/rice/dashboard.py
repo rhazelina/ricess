@@ -454,6 +454,16 @@ class Deck(Gtk.Application):
         usb_btn.set_tooltip_text("Buka perangkat USB/MTP di file manager")
         usb_btn.connect("clicked", lambda *_: self._close_then(["device-usb", "open"]))
         link_btns.append(usb_btn)
+        usb_to_btn = Gtk.Button(label="Ke HP")
+        usb_to_btn.add_css_class("ghost")
+        usb_to_btn.set_tooltip_text("Pilih file lokal lalu salin ke folder Download/ di HP")
+        usb_to_btn.connect("clicked", lambda *_: self._usb_to_phone())
+        link_btns.append(usb_to_btn)
+        usb_from_btn = Gtk.Button(label="Dari HP")
+        usb_from_btn.add_css_class("ghost")
+        usb_from_btn.set_tooltip_text("Buka folder HP untuk mengambil file (masuk ke ~/Downloads/HP-YYYYMMDD/)")
+        usb_from_btn.connect("clicked", lambda *_: self._close_then(["device-usb", "open"]))
+        link_btns.append(usb_from_btn)
         link.append(link_btns)
         grid.attach(link, 2, 0, 1, 1)
 
@@ -661,6 +671,24 @@ class Deck(Gtk.Application):
     def _wallpaper_cycle(self):
         spawn_detached(["wallpaper-mode", "cycle"])
         GLib.timeout_add(3000, self._refresh_slow_once)
+
+    def _usb_to_phone(self):
+        dialog = Gtk.FileChooserNative.new(
+            "Salin ke HP", self.win, Gtk.FileChooserAction.OPEN)
+        dialog.set_modal(True)
+
+        def on_response(_dlg, response):
+            if response == Gtk.ResponseType.ACCEPT:
+                chosen = dialog.get_file()
+                if chosen is not None:
+                    path = chosen.get_path()
+                    if path:
+                        self._close_then(["device-usb", "copy-to", path])
+                        return
+            self.win.present()
+
+        dialog.connect("response", on_response)
+        dialog.show()
 
     def _notif_panel(self):
         self._close_then(["swaync-client", "-t"])
@@ -947,10 +975,22 @@ class Deck(Gtk.Application):
                              if "Penyimpanan USB:" in l), "")
         mounted_line = next((l.strip() for l in usb_info.splitlines()
                              if "Terpasang di:" in l), "")
+        device_line = next((l.strip() for l in usb_info.splitlines()
+                            if "OPPO" in l or "realme" in l), "")
+        dev_name = ""
+        if device_line and "realme" in device_line:
+            dev_name = "realme " + device_line.rsplit("realme ", 1)[1].strip()
         if mounted_line:
-            self.usb_label.set_text(mounted_line.replace("Terpasang di: ", "") + " (terpasang)")
+            where = mounted_line.replace("Terpasang di: ", "")
+            if "mtp:" in where:
+                self.usb_label.set_text(
+                    (dev_name + " · tersambung") if dev_name else "MTP · tersambung")
+            else:
+                self.usb_label.set_text(where + " (terpasang)")
         elif mtp_line:
-            self.usb_label.set_text(mtp_line.replace("MTP: ", "MTP \u00b7 ").replace(" perangkat terdeteksi (vendor mode MTP?)", ""))
+            clean = mtp_line.replace("MTP: ", "")
+            self.usb_label.set_text(
+                f"{dev_name} · {clean}" if dev_name else f"MTP · {clean}")
         elif storage_line:
             self.usb_label.set_text(storage_line.replace("Penyimpanan USB: ", ""))
         else:

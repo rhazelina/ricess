@@ -59,11 +59,15 @@ bluetoothctl, `/proc`, `/sys`) dan warnanya dari
 `~/.config/deck/colors.css` hasil render matugen. Prosesnya mati
 total saat ditutup — tidak ada daemon atau polling saat tertutup.
 
-**Perangkat HP via USB.** `device-usb` (status/open/eject) membuka HP/
-penyimpanan yang terdeteksi lewat GVFS (MTP) atau file manager di titik
-mount-nya — tanpa sudo, tanpa mount manual. Zona LINK DECK menampilkan
-perangkat yang terdeteksi dan tombol **Perangkat**; `rice-menu` punya
-entri yang sama. Paket `gvfs` + `gvfs-mtp` termasuk set inti.
+**Perangkat HP via USB.** `device-usb` (status/open/eject, plus
+`copy-to <path>` / `copy-from <path>`) membuka HP/penyimpanan yang
+terdeteksi lewat GVFS (MTP) atau file manager di titik mount-nya —
+tanpa sudo, tanpa mount manual; salinan ke HP masuk folder `Download/`-nya,
+salinan dari HP masuk `~/Downloads/HP-YYYYMMDD/`. Zona LINK DECK
+menampilkan nama perangkat yang terdeteksi (mis. "realme 13+ 5G ·
+tersambung") dengan tombol Perangkat / Ke HP / Dari HP (dua terakhir
+membuka pemilih file bawaan / folder HP); `rice-menu` punya entri yang
+sama. Paket `gvfs` + `gvfs-mtp` termasuk set inti.
 
 **Layout bar (48px).** Bar datar setinggi 48px dengan `spacing` 10:
 workspaces angka (pill primary hanya pada yang fokus), sysinfo

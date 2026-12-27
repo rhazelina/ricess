@@ -19,6 +19,22 @@ Versi memakai [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [2.19.3] — 2026-12-27
+
+### Added
+
+- Two-way phone transfers from DECK: `device-usb copy-to <path>` /
+  `copy-from <path>` (to the phone's `Download/`, from it into
+  `~/Downloads/HP-YYYYMMDD/`). LINK zone gains **Ke HP** (native file
+  chooser) and **Dari HP** (opens the phone folder) buttons, the USB
+  row shows the detected device name with a connected state, and
+  `device-usb status` is now fast (no `mtp-detect` when a GVFS mount
+  already exists). Verified live against a connected realme phone:
+  status 0.05s, copy-to lands in the phone's Download, copy-from
+  retrieves folders.
+
+---
+
 ## [2.19.2] — 2026-12-27
 
 ### Added

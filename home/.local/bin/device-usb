@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # device-usb — kelola perangkat USB (HP) untuk rice.
 #
-#   device-usb status    tampilkan device yang terdeteksi
-#   device-usb open      buka file manager ke perangkat terdeteksi
-#                        (GVFS/MTP atau partisi penyimpanan)
-#   device-usb eject     lepas mount perangkat terdeteksi
+#   device-usb status            tampilkan device yang terdeteksi
+#   device-usb open              buka file manager ke perangkat terdeteksi
+#                                (GVFS/MTP atau partisi penyimpanan)
+#   device-usb eject             lepas mount perangkat terdeteksi
+#   device-usb copy-from <path>  salin file/folder dari HP ke ~/Downloads/HP-YYYYMMDD/
+#   device-usb copy-to   <path>  salin file/folder lokal ke MTP Download/
 #
 # Backend dibuka lewat GVFS (mtp:// atau file manager bawaan) sehingga
 # tidak perlu sudo dan tidak ada mount manual yang tertinggal.
@@ -18,7 +20,41 @@ notify() {
 }
 
 detected_mtp_count() {
+    # Cepat: mount GVFS yang sudah ada berarti sesi MTP hidup;
+    # mtp-detect hanya dipakai sebagai fallback deteksi.
+    local root="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/gvfs"
+    local found
+    found="$(find "$root" -maxdepth 1 -type d -name 'mtp:host=*' 2>/dev/null | head -1)"
+    [ -n "$found" ] && { echo 1; return; }
     mtp-detect 2>/dev/null | grep -c "VID:" || true
+}
+
+mtp_mount() {
+    local root="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/gvfs"
+    find "$root" -maxdepth 1 -type d -name 'mtp:host=*' 2>/dev/null | head -1 || true
+}
+
+mtp_base() {
+    local mount="$1" candidate
+    for candidate in "$mount"/*/; do
+        [ -d "$candidate" ] && { printf '%s' "${candidate%/}"; return 0; }
+    done
+    printf '%s' "$mount"
+}
+
+mtp_device_name() {
+    local mount="$1" name rest
+    name="$(basename "$mount")"
+    case "$name" in
+        mtp:host=*)
+            # mtp:host=realme_realme_13+_5G_SERIAL -> realme 13+ 5G
+            rest="${name#mtp:host=}"
+            rest="${rest#*_}"
+            rest="${rest%_*}"
+            rest="${rest//_/ }"
+            printf '%s\n' "$rest" ;;
+        *) printf '%s\n' "$name" ;;
+    esac
 }
 
 detected_storage() {
@@ -34,10 +70,15 @@ storage_mountpoint() {
 cmd_status() {
     echo "[USB]"
     lsusb 2>/dev/null | sed 's/^/  /'
-    local mtp_count
-    mtp_count="$(detected_mtp_count)"
-    if [ "$mtp_count" -gt 0 ]; then
-        echo "  MTP: $mtp_count perangkat terdeteksi (vendor mode MTP?)"
+    local mount
+    mount="$(mtp_mount)"
+    if [ -n "$mount" ]; then
+        echo "  MTP: $(mtp_device_name "$mount") · tersambung"
+        echo "  Terpasang di: $(mtp_base "$mount")"
+        return 0
+    fi
+    if [ "$(detected_mtp_count)" -gt 0 ]; then
+        echo "  MTP: terdeteksi (vendor mode MTP?)"
     fi
     local storage
     storage="$(detected_storage)"
@@ -70,6 +111,14 @@ cmd_open() {
 }
 
 cmd_eject() {
+    local mount
+    mount="$(mtp_mount)"
+    if [ -n "$mount" ]; then
+        # GVFS meng-unmount MTP saat sesi ditutup; cabut setelah ini.
+        gio mount -u "$mount" >/dev/null 2>&1 || true
+        notify "Device USB" "Sesi MTP ditutup — aman dicabut"
+        return 0
+    fi
     local mp
     mp="$(storage_mountpoint)"
     if [ -z "$mp" ]; then
@@ -86,12 +135,49 @@ cmd_eject() {
     fi
 }
 
+cmd_copy_from() {
+    local src="${1:-}"
+    [ -n "$src" ] || { echo "Pakai: device-usb copy-from <jalur-di-HP>" >&2; exit 2; }
+    local mount base full dest
+    mount="$(mtp_mount)"
+    [ -n "$mount" ] || { echo "Perangkat MTP belum terpasang." >&2; exit 1; }
+    base="$(mtp_base "$mount")"
+    case "$src" in
+        /*) full="$base$src" ;;
+        *)  full="$base/$src" ;;
+    esac
+    [ -e "$full" ] || { echo "Tidak ditemukan di HP: $src" >&2; exit 1; }
+    dest="$HOME/Downloads/HP-$(date +%Y%m%d)"
+    mkdir -p "$dest"
+    cp -a -- "$full" "$dest/"
+    notify "Device USB" "Disalin ke $dest/$(basename "$full")"
+    printf 'Disalin ke %s/%s\n' "$dest" "$(basename "$full")"
+}
+
+cmd_copy_to() {
+    local src="${1:-}"
+    [ -n "$src" ] || { echo "Pakai: device-usb copy-to <file/folder-lokal>" >&2; exit 2; }
+    [ -e "$src" ] || { echo "File lokal tidak ditemukan: $src" >&2; exit 1; }
+    local mount base dest
+    mount="$(mtp_mount)"
+    [ -n "$mount" ] || { echo "Perangkat MTP belum terpasang." >&2; exit 1; }
+    base="$(mtp_base "$mount")"
+    dest="$base/Download"
+    mkdir -p "$dest" 2>/dev/null || true
+    # -p gagal di MTP (timestamp tidak didukung) — pakai salin biasa.
+    cp -R -- "$src" "$dest/" 2>/dev/null || cp -a -- "$src" "$dest/"
+    notify "Device USB" "Disalin ke Download/ di HP"
+    printf 'Disalin ke Download/%s di HP\n' "$(basename "$src")"
+}
+
 case "${1:-status}" in
     status) cmd_status ;;
     open) cmd_open ;;
     eject) cmd_eject ;;
+    copy-from) cmd_copy_from "${2:-}" ;;
+    copy-to) cmd_copy_to "${2:-}" ;;
     *)
-        echo "Pakai: device-usb [status|open|eject]" >&2
+        echo "Pakai: device-usb [status|open|eject|copy-from <path>|copy-to <path>]" >&2
         exit 2
         ;;
 esac
